@@ -1,12 +1,10 @@
-# 柔和低多邊形 3D 資產
+# 廚房場景與角色素材
 
-已選風格：柔和低多邊形 3D 夢境場景。
+此組素材依參考圖的構圖重新創作，包含昏暗瓷磚廚房、高架、燈具、盤子堆、碗，以及背向鏡頭伸手的廚師角色。不是參考作品的模型或貼圖。
 
-產物：
+- `chef_kitchen_scene.glb`：供遊戲引擎匯入的場景，包含角色、環境道具、材質與 `Chef_Reach_Looping` / `Chef_Idle_Breath` 動畫。
+- `chef_kitchen_scene.blend`：可在 Blender 編輯的原始場景。
+- `chef_kitchen_preview.png`：場景預覽圖。
+- `create_kitchen_scene.py`：重新產生並輸出以上檔案的腳本（Blender 5.3）。
 
-- `little_dream_demon_lowpoly.blend`：可編輯 Blender 場景
-- `little_dream_demon_lowpoly.glb`：可匯入 Godot 的 GLB，含動畫
-- `create_lowpoly_scene.py`：可重現產生場景、角色、材質、燈光與動畫
-- `export_glb.py`：重新輸出 GLB
-
-場景包含月光房間、窗格、平台、霧石、低多邊形小夢魔、金色 KEY，以及角色上下浮動和 KEY 旋轉動畫。背景 Eevee 預覽受本機 Vulkan 驅動限制未輸出 PNG，但 `.blend` 與 `.glb` 已成功建立。
+角色物件命名以 `CHAR_Chef_` 開頭；`CHAR_Chef_Root` 是角色根節點，`CHAR_Chef_RightReach_Pivot` 是伸手動畫控制點。可在 Blender Dope Sheet 編輯動畫，也可在 Godot 匯入 GLB 後透過 AnimationPlayer 播放。將 GLB 複製到 Godot 專案的 `res://` 資料夾，等待匯入完成，再把場景實例化到遊戲關卡中。

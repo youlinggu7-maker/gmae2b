@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IRIS智慧農法｜三種視覺方向比較（十格梯田）</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", sans-serif; background: #1d2126; color: #eee; padding: 24px; }
+  header { max-width: 1280px; margin: 0 auto 18px; }
+  header h1 { font-size: 22px; font-weight: 700; }
+  header p { font-size: 14px; color: #aab; margin-top: 6px; line-height: 1.6; }
+  section { max-width: 1280px; margin: 0 auto 36px; }
+  section h2 { font-size: 18px; margin-bottom: 4px; }
+  section .note { font-size: 13px; color: #aab; margin-bottom: 10px; line-height: 1.6; }
+
+  /* 16:9 畫面，所有 UI 尺寸用容器寬度單位，縮放時比例不變 */
+  .frame { position: relative; width: 100%; aspect-ratio: 16 / 9; container-type: inline-size; overflow: hidden; border-radius: 10px; }
+  .frame > img.bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .ui { position: absolute; inset: 0; font-size: 1.15cqw; }
+
+  .hud { position: absolute; top: 1.6cqw; right: 1.6cqw; display: flex; gap: .8cqw; }
+  .hud .chip { display: flex; align-items: center; gap: .5cqw; padding: .55cqw 1cqw; font-weight: 700; }
+  .bar { width: 6cqw; height: .8cqw; border-radius: 1cqw; overflow: hidden; }
+  .bar i { display: block; height: 100%; width: 62%; }
+
+  .scroll { position: absolute; top: 1.6cqw; left: 1.6cqw; width: 27cqw; padding: 1.3cqw 1.5cqw; line-height: 1.75; }
+  .scroll .t { font-size: 1.45cqw; font-weight: 800; margin-bottom: .5cqw; display: flex; justify-content: space-between; }
+  .scroll .from { font-size: 1cqw; font-weight: 400; opacity: .75; }
+  .scroll p { font-size: 1.15cqw; }
+  .mark { padding: 0 .2cqw; border-radius: .3cqw; }
+  .pen { font-size: .95cqw; margin-top: .6cqw; opacity: .8; }
+
+  .goal { position: absolute; top: 15.8cqw; left: 1.6cqw; width: 27cqw; padding: 1cqw 1.5cqw; }
+  .goal .k { font-size: .95cqw; opacity: .8; }
+  .goal .eq { font-size: 1.9cqw; font-weight: 800; letter-spacing: .05em; }
+  .cells { display: flex; gap: .35cqw; margin-top: .6cqw; }
+  .cells b { width: 2.1cqw; height: 2.1cqw; border-radius: .35cqw; display: grid; place-items: center; font-size: .9cqw; }
+
+  .tag { position: absolute; padding: .4cqw .8cqw; font-weight: 800; font-size: 1.05cqw; transform: translate(-50%, -100%); white-space: nowrap; }
+  .tag::after { content: ""; position: absolute; left: 50%; bottom: -.7cqw; transform: translateX(-50%); border: .4cqw solid transparent; }
+
+  .predict { position: absolute; left: 50%; bottom: 1.8cqw; transform: translateX(-50%); padding: 1cqw 1.6cqw; display: flex; align-items: center; gap: 1cqw; }
+  .predict .q { font-size: 1.3cqw; font-weight: 700; }
+  .opt { width: 3.2cqw; height: 3.2cqw; display: grid; place-items: center; font-size: 1.5cqw; font-weight: 800; cursor: pointer; }
+
+  .actions { position: absolute; right: 1.6cqw; bottom: 1.8cqw; display: flex; flex-direction: column; gap: .7cqw; }
+  .btn { padding: .8cqw 1.6cqw; font-size: 1.2cqw; font-weight: 800; text-align: center; cursor: pointer; }
+  .btn.dim { opacity: .55; }
+
+  .iris { position: absolute; left: 1.6cqw; bottom: 1.8cqw; display: flex; align-items: center; gap: .7cqw; max-width: 24cqw; }
+  .iris .av { width: 3.6cqw; height: 3.6cqw; border-radius: 50%; display: grid; place-items: center; font-weight: 900; font-size: 1.1cqw; flex: none; }
+  .iris .say { padding: .7cqw 1cqw; font-size: 1.02cqw; line-height: 1.5; }
+
+  /* ---------- V1 水彩卡通（暖色、粗描邊、圓角木牌） ---------- */
+  .v1 .chip, .v1 .scroll, .v1 .goal, .v1 .predict, .v1 .btn, .v1 .say, .v1 .tag { background: #fff6e2; color: #4a2e1c; border: .25cqw solid #3b2a1f; border-radius: 1.2cqw; box-shadow: 0 .35cqw 0 #3b2a1f; }
+  .v1 .scroll { background: #fff1cf; transform: rotate(-.6deg); }
+  .v1 .mark { background: #ffd23f; box-shadow: inset 0 -.25cqw 0 #ff9d2e; }
+  .v1 .bar { background: #e5d2b0; border: .15cqw solid #3b2a1f; } .v1 .bar i { background: #3fa7e0; }
+  .v1 .cells b.m { background: #3fa7e0; color: #fff; border: .18cqw solid #3b2a1f; }
+  .v1 .cells b.g { background: #8fcf5a; color: #2e4a14; border: .18cqw solid #3b2a1f; }
+  .v1 .cells b.sel { outline: .25cqw dashed #ff7a2e; outline-offset: .12cqw; }
+  .v1 .opt { background: #fff; border: .22cqw solid #3b2a1f; border-radius: 50%; color: #4a2e1c; }
+  .v1 .opt.on { background: #ffd23f; }
+  .v1 .btn.go { background: #ff8a4c; color: #fff; }
+  .v1 .tag { background: #ffd23f; } .v1 .tag::after { border-top-color: #3b2a1f; }
+  .v1 .iris .av { background: #3fa7e0; color: #fff; border: .25cqw solid #3b2a1f; }
+
+  /* ---------- V2 清新立體模型（柔光玻璃卡、粉彩） ---------- */
+  .v2 .chip, .v2 .scroll, .v2 .goal, .v2 .predict, .v2 .btn, .v2 .say, .v2 .tag { background: rgba(255,255,255,.78); color: #4b4a63; border-radius: 1.4cqw; box-shadow: 0 .6cqw 1.8cqw rgba(120,110,170,.22); backdrop-filter: blur(6px); }
+  .v2 .mark { background: linear-gradient(transparent 45%, #ffe08a 45%); }
+  .v2 .bar { background: #e9e6f7; } .v2 .bar i { background: linear-gradient(90deg, #9ec9ff, #7fb2f0); }
+  .v2 .cells b.m { background: #a9c4f0; color: #fff; }
+  .v2 .cells b.g { background: #b9e6b0; color: #4f7a4a; }
+  .v2 .cells b.sel { box-shadow: 0 0 0 .22cqw #ffcf5c; }
+  .v2 .opt { background: #f3f1fb; border-radius: 1cqw; color: #4b4a63; }
+  .v2 .opt.on { background: #ffcf5c; color: #fff; }
+  .v2 .btn.go { background: linear-gradient(135deg, #ffb59e, #f78fa7); color: #fff; }
+  .v2 .tag { background: #ffcf5c; color: #fff; } .v2 .tag::after { border-top-color: #ffcf5c; }
+  .v2 .iris .av { background: linear-gradient(135deg, #b8a6ff, #8fc8ff); color: #fff; }
+
+  /* ---------- V3 霧山台式復古（磁磚邊框、藍白、明體） ---------- */
+  .v3 .ui { font-family: "PMingLiU", "MingLiU", "Noto Serif TC", serif; }
+  .v3 .chip, .v3 .scroll, .v3 .goal, .v3 .predict, .v3 .btn, .v3 .say, .v3 .tag { background: #e5e6f5; color: #1f3a52; border: .5cqw solid transparent; border-radius: .2cqw;
+    border-image: repeating-conic-gradient(#296ca3 0 25%, #e5e6f5 0 50%) 1 / .5cqw; box-shadow: 0 .4cqw 1.2cqw rgba(20,40,60,.35); }
+  .v3 .chip { border-width: .3cqw; border-image-width: .3cqw; }
+  .v3 .mark { background: #35e9d1; color: #0d3a40; }
+  .v3 .scroll .t { color: #296ca3; }
+  .v3 .bar { background: #c3c6dc; } .v3 .bar i { background: #296ca3; }
+  .v3 .cells b.m { background: #296ca3; color: #e5e6f5; }
+  .v3 .cells b.g { background: #6f9a7c; color: #e5e6f5; }
+  .v3 .cells b.sel { box-shadow: 0 0 0 .22cqw #35e9d1; }
+  .v3 .opt { background: #fff; border: .18cqw solid #296ca3; color: #296ca3; }
+  .v3 .opt.on { background: #296ca3; color: #e5e6f5; }
+  .v3 .btn.go { background: #296ca3; color: #e5e6f5; }
+  .v3 .tag { background: #35e9d1; color: #0d3a40; } .v3 .tag::after { border-top-color: #296ca3; }
+  .v3 .iris .av { background: #296ca3; color: #35e9d1; border: .2cqw solid #35e9d1; }
+</style>
+</head>
+<body>
+<header>
+  <h1>IRIS智慧農法｜三種視覺方向（同一場景、同一關卡狀態）</h1>
+  <p>場景：第一關「十格梯田」。圍籬固定 10 塊田，目前微霧田 M＝4、草生田 G＝6；委託要求把 M 增加到 6。玩家先圈出關係句，再預測，再操作轉換機。<br>
+     三張圖使用同一份 Blender 幾何、同一個鏡頭角度（V2 為了露出浮島剖面稍微拉遠）、同一套 UI 內容，只換材質、光影與介面外觀。</p>
+</header>
+
+<template id="ui">
+  <div class="ui">
+    <div class="scroll">
+      <div class="t">茶山委託帖 <span class="from">— 林阿嬤</span></div>
+      <p>今年夏天比較乾，我想多做一些微霧田。<span class="mark">圍籬已經固定，只能圍十塊田</span>，所以沒辦法再開新田。<span class="mark">請把微霧田從四塊增加到六塊。</span></p>
+      <div class="pen">✎ 已用標記筆圈出 2 句關係句</div>
+    </div>
+    <div class="goal">
+      <div class="k">目標（由你圈的句子產生）</div>
+      <div class="eq">M＋G＝10　M 4→6</div>
+      <div class="cells"><b class="m">M</b><b class="m">M</b><b class="m">M</b><b class="m">M</b><b class="g sel">G</b><b class="g sel">G</b><b class="g">G</b><b class="g">G</b><b class="g">G</b><b class="g">G</b></div>
+    </div>
+    <div class="hud">
+      <div class="chip">第 3 年・夏</div>
+      <div class="chip">水塔 <span class="bar"><i></i></span> 62%</div>
+      <div class="chip">資金 $1,850</div>
+      <div class="chip">信用 ★★★☆</div>
+    </div>
+    <div class="tag" data-tag>這 2 塊 G → M？</div>
+    <div class="iris"><div class="av">IRIS</div><div class="say">先想一想：改完以後，草生田會剩幾塊？</div></div>
+    <div class="predict"><span class="q">預測：改完後，田地總數是</span><span class="opt">8</span><span class="opt on">10</span><span class="opt">12</span></div>
+    <div class="actions"><div class="btn go">轉換田地</div><div class="btn dim">看水塔變化</div></div>
+  </div>
+</template>
+
+<section>
+  <h2>1｜水彩手繪卡通（Toon）</h2>
+  <div class="note">暖色、明快、粗描邊；兩階光影像動畫賽璐璐。UI 是有厚度的木牌與紙片，最「像遊戲」，也最貼近角色設定圖的手繪感。</div>
+  <div class="frame v1" data-tagpos="44.5,47"><img class="bg" src="renders/toon.png" alt="水彩卡通風格十格梯田"></div>
+</section>
+
+<section>
+  <h2>2｜清新低多邊形立體模型（Diorama）</h2>
+  <div class="note">整座茶山是一塊漂浮的模型島，露出土層剖面；粉彩、柔光、玻璃卡片 UI。像在桌上看模型，旋轉茶山時最有立體感，畫面也最乾淨。</div>
+  <div class="frame v2" data-tagpos="50,40"><img class="bg" src="renders/diorama.png" alt="立體模型風格十格梯田"></div>
+</section>
+
+<section>
+  <h2>3｜霧山台式復古（Misty Tile）</h2>
+  <div class="note">山嵐霧氣、藍綠沉穩色調；UI 用台式花磚邊框與明體字，主色 #296CA3／#E5E6F5／#35E9D1。最有在地文化氣氛，但較安靜、對比較低。</div>
+  <div class="frame v3" data-tagpos="44.5,47"><img class="bg" src="renders/fog.png" alt="霧山台式復古風格十格梯田"></div>
+</section>
+
+<script>
+  const tpl = document.getElementById('ui');
+  document.querySelectorAll('.frame').forEach(f => {
+    f.appendChild(tpl.content.cloneNode(true));
+    const [x, y] = f.dataset.tagpos.split(',');
+    const t = f.querySelector('[data-tag]');
+    t.style.left = x + '%'; t.style.top = y + '%';
+  });
+</script>
+</body>
+</html>

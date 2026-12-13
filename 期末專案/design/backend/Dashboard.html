@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IRIS智慧農法｜教師儀表板</title>
+<style>
+  :root { --blue: #296ca3; --paper: #e5e6f5; --cyan: #35e9d1; --ink: #1a3348; --warn: #c9423e; --ok: #1f7a4d; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", sans-serif; background: #cfd8e0; color: var(--ink); padding: 16px; font-size: 15px; }
+  .tile { background: linear-gradient(var(--paper), var(--paper)) padding-box,
+          repeating-linear-gradient(45deg, var(--blue) 0 7px, var(--paper) 7px 10px, var(--cyan) 10px 13px, var(--paper) 13px 16px) border-box;
+          border: 6px solid transparent; border-radius: 4px; box-shadow: 0 4px 12px rgba(20,40,60,.25); }
+  header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; padding: 10px 16px; margin-bottom: 12px; }
+  h1 { font-family: "PMingLiU", "Noto Serif TC", serif; color: var(--blue); font-size: 22px; }
+  .who { font-size: 13px; color: #4a5d70; }
+  .bar { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; padding: 10px 16px; margin-bottom: 12px; }
+  label { font-weight: 700; display: flex; gap: 6px; align-items: center; }
+  select, input { font: inherit; padding: 5px 8px; border: 2px solid var(--blue); border-radius: 4px; background: #fff; }
+  button { font: inherit; font-weight: 800; cursor: pointer; border: none; border-radius: 4px; padding: 7px 14px; background: var(--blue); color: var(--paper); }
+  button.ghost { background: #fff; color: var(--blue); border: 2px solid var(--blue); }
+  .tabs { display: flex; gap: 6px; margin-bottom: -6px; position: relative; z-index: 1; padding-left: 8px; }
+  .tabs button { background: #b9c6d4; color: var(--ink); border-radius: 6px 6px 0 0; }
+  .tabs button.on { background: var(--blue); color: var(--paper); }
+  .panel { padding: 14px 16px; overflow-x: auto; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 14px; }
+  .card { background: #fff; border-radius: 4px; padding: 10px 12px; border-left: 6px solid var(--blue); }
+  .card b { display: block; font-size: 26px; color: var(--blue); }
+  .card span { font-size: 13px; color: #4a5d70; }
+  table { border-collapse: collapse; width: 100%; background: #fff; font-size: 14px; }
+  th, td { padding: 6px 8px; border-bottom: 1px solid #d5dbe6; text-align: left; white-space: nowrap; }
+  th { background: var(--blue); color: var(--paper); position: sticky; top: 0; }
+  tr:hover td { background: #f1f5fb; }
+  .y { color: var(--ok); font-weight: 800; } .n { color: var(--warn); font-weight: 800; }
+  .tag { display: inline-block; padding: 1px 6px; border-radius: 3px; font-size: 12px; margin-right: 3px; background: #fde8e7; color: var(--warn); }
+  .stuck td { background: #fff4e0; }
+  .mbar { height: 14px; background: var(--warn); border-radius: 3px; }
+  .empty { padding: 30px; text-align: center; color: #4a5d70; }
+  .demo { background: #fff4e0; color: #7a4a00; padding: 6px 12px; border-radius: 4px; font-size: 13px; margin-bottom: 10px; }
+  .hide { display: none; }
+</style>
+</head>
+<body>
+<header class="tile">
+  <h1>IRIS智慧農法｜教師儀表板</h1>
+  <div class="who" id="who">載入中…</div>
+</header>
+<div id="demo" class="demo hide">目前是<b>示範資料</b>（直接開啟檔案預覽）。部署到 Apps Script 後會顯示真實資料。</div>
+<div class="bar tile">
+  <label>班級 <select id="cls"><option value="">全部</option></select></label>
+  <label>日期 <input type="date" id="date"></label>
+  <label>關卡 <select id="lv"><option value="">全部</option><option value="1">1 十格梯田</option><option value="2">2 新田雨後觀察</option><option value="3">3 高溫製茶坊</option><option value="4">4 茶葉分裝</option><option value="5">5 透明茶盒</option><option value="6">6 廟口市集</option><option value="7">7 十年帳本</option><option value="8">8 東方美人茶</option></select></label>
+  <button id="reload">重新整理</button>
+  <button class="ghost" id="csv">下載 CSV（一人一列）</button>
+  <span class="who" id="stamp"></span>
+</div>
+<div class="tabs">
+  <button class="on" data-tab="sum">全班總表</button>
+  <button data-tab="live">即時狀況</button>
+  <button data-tab="mis">迷思統計</button>
+  <button data-tab="test">前後測與問卷</button>
+</div>
+<div class="panel tile">
+  <div id="cards" class="cards"></div>
+  <div id="tab-sum"></div>
+  <div id="tab-live" class="hide"></div>
+  <div id="tab-mis" class="hide"></div>
+  <div id="tab-test" class="hide"></div>
+</div>
+
+<script>
+const esc = v => String(v === undefined || v === null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const $ = id => document.getElementById(id);
+const PHASE = { intro: '開場', read: '讀委託', predict: '預測', operate: '動手改田', summer: '夏天', measure: '測量水分', ruler: '量差距', rain1: '第一場雨', decide: '照顧新田', rain2: '第二場雨', data: '整理資料', batch: '做茶', table: '填表', pack: '分裝', times: '判讀倍數', interpret: '判讀條件', repack: '換盒子', expr: '寫算式', extend: '延伸', columns: '選表格欄位', market: '開市', ledger: '結算錢箱', whatif: '假如題', chart: '讀圖表', evidence: '看證據', judge: '判斷說法', final: '報告結論', station: '氣象站', garden: '茶園', process: '製茶', target: '判斷目標', claim: '結論強度', reflect: '反思', test: '作答中', finished: '完成' };
+// 迷思代碼依關卡分開（同一個代碼在不同關卡意思不同）
+const MIS = {
+  1: {
+    G_unchanged: ['G 不變', '以為改種不影響另一種（預測 G 仍為 6）'],
+    total_changes: ['總數會變', '以為田地總數會變（預測總數 ≠ 10）'],
+    reflect_B: ['反思 B', '反思：認為總數「會變」'],
+    reflect_C: ['反思 C', '反思：把目標數 6 當成總數'],
+    distractor: ['圈干擾句', '圈了不是數量關係的句子'],
+    over_water: ['水不夠', '改太多微霧田，水不夠'],
+  },
+  2: {
+    same_rain_same_change: ['同場雨差不變', '以為同一場雨差距就不變（第一場雨預測「一樣」）'],
+    diff_of_increase: ['增加量當差距', '把「增加量的差」當成雨後差距（量尺給 15−5）'],
+    change_vs_diff: ['混淆差距與變化', '把「雨後差距」當成「差距變了多少」'],
+    predB_wrong: ['第二場預測錯', '第二場雨的預測不正確'],
+    ruler_misalign: ['量尺對不準', '雨前差距量了 3 次以上'],
+    bare_slope: ['未保護新田', '選了不保護土壤的方法（只挖排水溝）'],
+    reflect_B: ['反思 B', '反思：認為「同一場雨」差距就不變'],
+    reflect_C: ['反思 C', '反思：認為「水都變多」差距就不變'],
+    distractor: ['圈干擾句', '圈了不是數量關係的句子'],
+  },
+  3: {
+    pct_as_amount: ['% 當台斤', '把百分率當成台斤數（預測）'],
+    loss_confusion: ['可賣與損失混淆', '預測成不能賣的量'],
+    ignore_pct: ['忽略比例', '預測成全部總量'],
+    object_slot: ['資料卡放錯', '資料卡第一次就放錯格子（對象或單位）'],
+    table_error: ['填表錯', '第一批紀錄表填錯過'],
+    decision_mismatch: ['決策與計算不一致', '設備划不划算和選擇不一致'],
+    reflect_B: ['反思 B', '反思：認為「80%」就是 80 台斤'],
+    reflect_C: ['反思 C', '反思：把可以賣的比例當成損失'],
+    distractor: ['圈干擾句', '圈了不是數量關係的句子'],
+  },
+  4: {
+    total_only: ['只看總量', '預測這週每盒「比較多」（只看到總量變多）'],
+    same_add_same_quot: ['同加商不變', '以為總量和盒數增加一樣多，每盒也不變'],
+    times_error: ['倍數判讀錯', '判讀「各變幾倍」答錯過'],
+    expr_error: ['算式錯', '選錯算式'],
+    uneven_pack: ['分裝不均', '被茶行退貨（盒子不一樣重）'],
+    object_slot: ['資料卡放錯', '資料卡第一次就放錯格子（上週／這週）'],
+    reflect_B: ['反思 B', '反思：認為兩者都變多就一樣'],
+    reflect_C: ['反思 C', '反思：認為兩者增加一樣多就一樣'],
+    distractor: ['圈干擾句', '圈了不是數量關係的句子'],
+  },
+  5: {
+    half_total: ['一半指總量', '把「一半」當成總茶量的一半'],
+    double_total: ['兩倍指總量', '把「兩倍」當成總茶量的兩倍'],
+    bigger_more: ['盒大茶多', '預測換盒後總量變多'],
+    repack_error: ['裝盒出錯', '換盒時有剩下或沒裝滿'],
+    expr_error: ['算式錯', '自己寫的算式錯過'],
+    object_slot: ['資料填錯', '自己填資料第一次就錯'],
+    add_model: ['用加減想', '反思：用「多幾個、少幾個」的加減法解釋'],
+    reflect_B: ['反思 B', '反思：認為盒子變大茶就變多'],
+    distractor: ['圈干擾句', '圈了不是數量關係的句子'],
+  },
+  6: {
+    demand_as_sold: ['需求當賣出', '把預估需求當成實際賣出（沒有和庫存比）'],
+    add_all: ['需求加庫存', '以為能賣出的是需求加庫存'],
+    fee_time: ['攤位費時間', '攤位費什麼時候付判讀錯'],
+    loan_time: ['借款條件', '借款什麼時候還、還多少判讀錯'],
+    price_always_up: ['越貴越好', '預測單價最高的收入最多'],
+    cheap_sells_more: ['越便宜越好', '預測單價最低的收入最多'],
+    column_distractor: ['選了無關欄位', '試算表第一次就選了用不到的欄位'],
+    promo_no_effect: ['白辦試飲', '辦了試飲，但庫存不夠，沒有多賣'],
+    revenue_as_profit: ['收入當利潤', '把收入當成賺到的錢'],
+    balance_as_profit: ['錢箱當利潤', '把收攤後的錢箱當成賺到的錢'],
+    loan_free: ['忘了利息', '算利潤時沒扣借款利息'],
+    loan_full_cost: ['借款全算支出', '把還款全部當成花費（忘了借到的錢）'],
+    miss_cost: ['少扣費用', '算利潤時漏了某些花費'],
+    target_misread: ['目標判讀錯', '判斷有沒有達成目標時答錯'],
+    reflect_B: ['反思 B', '反思：認為單價越高收入一定越多'],
+    reflect_C: ['反思 C', '反思：把收入當成賺到的錢'],
+    distractor: ['圈干擾句', '圈了不是數量關係的句子'],
+  },
+  7: {
+    chart_title: ['圖表標題', '讀錯長條圖記的是什麼（第一次）'],
+    chart_unit: ['圖表單位', '讀錯長條圖的單位（第一次）'],
+    chart_read: ['找最小值', '第一次沒點到採收量最少的那一年'],
+    indicator_irrelevant: ['選了無關資料', '檢查說法時選了和這句話無關的資料'],
+    indicator_missing_c1: ['收入說法少資料', '檢查「收入多＝賺得多」時沒選利潤或支出'],
+    indicator_missing_c2: ['庫存說法少資料', '檢查「庫存多＝賣得好」時沒選售出量'],
+    indicator_missing_c3: ['乾旱說法少資料', '檢查「乾旱＝減產」時沒選天氣或採收量'],
+    judge_wrong_c1: ['收入說法判斷錯', '「收入最多那年賺最多」第一次判斷錯'],
+    judge_wrong_c2: ['庫存說法判斷錯', '「庫存越來越多＝賣得越好」第一次判斷錯'],
+    judge_wrong_c3: ['乾旱說法判斷錯', '「乾旱年採收量都比前一年少」第一次判斷錯'],
+    revenue_as_profit: ['收入當利潤', '用收入當作賺錢的證據'],
+    sold_as_profit: ['售出量當利潤', '用賣出最多當作賺錢最多的證據'],
+    stock_as_sales: ['庫存當銷售', '用庫存增加當作賣得好的證據'],
+    yield_as_sales: ['採收當銷售', '用採收量當作賣得好的證據'],
+    water_as_yield: ['水量當採收', '用水塔餘量代替採收量當證據'],
+    irrelevant_evidence: ['無關證據', '選了和說法無關的證據'],
+    final_indicator: ['結論指標', '報告結論沒有選「利潤」'],
+    reflect_B: ['反思 B', '反思：認為資料越多越正確'],
+    reflect_C: ['反思 C', '反思：認為長條越高越好'],
+    distractor: ['圈干擾句', '圈了不是要檢查的說法'],
+  },
+  8: {
+    data_read: ['數據表讀錯', '把看板上的數據填進數據表時，第一次有錯'],
+    scenario_swap: ['甲乙對調', '把情境甲和情境乙的數據填反'],
+    bite_as_ferment: ['著蜒當發酵', '以為小綠葉蟬叮咬發生在製茶坊（把著蜒和發酵混在一起）'],
+    grade_read: ['特級判讀錯', '沒看出哪一個情境的著蜒指數達到特級'],
+    diff_wrong: ['比較差值錯', '比較兩個情境的差（茶菁、著蜒指數）時算錯'],
+    fan_always: ['都開風扇', '乾熱的天氣也選加長萎凋＋風扇'],
+    humidity_ignored: ['忽略濕度', '濕熱的天氣卻選一般萎凋'],
+    evidence_irrelevant: ['無關證據', '說明證據時選了無關的資料（年資、柚子花）'],
+    evidence_missing: ['證據不足', '說明證據時漏了預報或合格率'],
+    ratio_multiply: ['單位率方向錯', '做成的茶用「茶菁×幾台斤」算'],
+    pct_of_leaves: ['百分率對象錯', '合格率乘在茶菁上，不是乘在做成的茶上'],
+    sell_unqualified: ['不合格也賣', '收入把不合格的茶也算進去'],
+    revenue_as_profit: ['收入當利潤', '把收入當成賺到的錢'],
+    miss_fan: ['漏了電費', '開了風扇，卻沒算電費'],
+    miss_cost: ['少扣費用', '花費算錯'],
+    target_misread: ['目標判讀錯', '判斷有沒有達成目標時答錯'],
+    claim_overreach: ['結論過強', '認為模擬資料可以證明「天氣越熱茶一定越差」'],
+    claim_quantity_as_quality: ['數量當品質', '把「茶比較少」當成「品質比較差」'],
+    reflect_B: ['反思 B', '反思：認為天氣越熱茶一定越差'],
+    reflect_C: ['反思 C', '反思：認為開風扇一定比較好'],
+    distractor: ['圈干擾句', '圈了不是條件的句子'],
+  },
+};
+const misOf = (lv, m) => (MIS[lv] || {})[m] || [m, m];
+const DECN = { cover: '草生覆蓋', assess: '專業評估', pause: '暫緩開墾', ditch: '只挖排水溝' };
+const PRED = { bigger: '變大', same: '一樣', smaller: '變小' };
+function detail(r) {   // 各關的關卡細節欄
+  if (Number(r.level) === 1) return `預測總數 ${esc(r.pred_total)}、預測 G ${esc(r.pred_G)}；最後 M ${esc(r.final_M)}／G ${esc(r.final_G)}${Number(r.wilted) ? `，枯黃 ${esc(r.wilted)}` : ''}`;
+  let x = {}; try { x = JSON.parse(r.extra || '{}'); } catch (e) {}
+  if (Number(r.level) === 2) return `預測 ${esc(PRED[x.predA] || '')}→${esc(PRED[x.predB] || '')}；量尺 ${esc(Object.values(x.ruler || {}).map(a => a.join('/')).join(' | '))}；變化答 ${esc(x.change)}；${esc(DECN[x.decision] || '')}`;
+  const rs = (x.scaffold_restored || []).length ? `；補回鷹架 ${x.scaffold_restored.length} 次` : '';
+  if (Number(r.level) === 3) return `預測 ${esc(x.pred)} 台斤；資料卡 ${esc(x.data ? x.data.tries : '')} 次；填表 ${esc(x.table ? x.table.tries : '')} 次；${x.decision === 'buy' ? '裝設備' : '不裝'}${rs}`;
+  if (Number(r.level) === 4) return `預測 ${esc({ more: '多', same: '一樣', less: '少' }[x.pred] || '')}；反例 ${esc({ same: '一樣', diff: '不一樣' }[x.counterPred] || '')}；退貨 ${esc(x.returns)}；倍數 ${esc(x.timesTries)} 次${rs}`;
+  if (Number(r.level) === 5) return `兩倍／一半 ${esc((x.read2 || []).length)} 次；預測 ${esc({ more: '變多', same: '一樣', less: '變少' }[x.pred] || '')}；裝盒錯 ${esc(x.repackErr)}；算式 ${esc(x.expr)}${rs}`;
+  if (Number(r.level) === 6) {
+    const pl = x.plan || {};
+    return `預測單價第 ${esc(x.pred === undefined ? '' : x.pred + 1)} 個；單價第 ${esc(x.price === undefined ? '' : x.price + 1)} 個、${x.promo ? '辦試飲（借款）' : '不辦試飲'}；賣出 ${esc(pl.sold ?? '')}、賺 ${esc(pl.profit ?? '')} 元；求助 ${esc((x.help || []).length)} 次${rs}`;
+  }
+  if (Number(r.level) === 7) {
+    const cl = x.claims || {}, t = x.truth || [];
+    const mark = (id, i) => { const c = cl[id]; if (!c) return ''; const ok1 = c.first && c.first.judge === t[i] && c.first.why === 'ok'; return `說法${i + 1}${ok1 ? '✔' : '✘'}(${esc(c.tries)})`; };
+    return `讀圖 ${x.chart && x.chart.what === 'yld' && x.chart.unit === '台斤' ? '✔' : '✘'}；${['c1', 'c2', 'c3'].map(mark).join(' ')}；結論看${esc({ profit: '利潤', rev: '收入', stock: '庫存', yld: '採收量' }[x.final] || '')}；求助 ${esc((x.help || []).length)} 次${rs}`;
+  }
+  if (Number(r.level) === 8) {
+    const pn = { norm: '一般萎凋', long: '加長萎凋＋風扇' }, res = x.result || {};
+    return `今年像${x.year === 'A' ? '甲' : '乙'}；選${esc(pn[x.plan] || '')}${x.plan === x.good ? '✔' : '✘'}；數據表 ${esc(x.grid ? x.grid.tries : '')} 次；結算 ${esc(x.ledger ? x.ledger.tries : '')} 次；賺 ${esc(res.profit ?? '')} 元；求助 ${esc((x.help || []).length)} 次${rs}`;
+  }
+  return esc(r.extra || '');
+}
+let DATA ={ summary: [], live: [], classes: [] }, tab = 'sum', timer;
+const today = () => { const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); };
+$('date').value = today();
+
+function filter() { return { classCode: $('cls').value, date: $('date').value, level: $('lv').value }; }
+function load() {
+  $('stamp').textContent = '讀取中…';
+  if (window.google && google.script && google.script.run) {
+    google.script.run.withSuccessHandler(show).withFailureHandler(e => { $('stamp').textContent = '讀取失敗：' + e.message; }).getDashboardData(filter());
+  } else {
+    $('demo').classList.remove('hide');
+    show(demoData());
+  }
+}
+function show(d) {
+  DATA = d;
+  $('who').textContent = '登入：' + (d.user || '');
+  const cur = $('cls').value;
+  $('cls').innerHTML = '<option value="">全部</option>' + d.classes.map(c => `<option ${c === cur ? 'selected' : ''}>${esc(c)}</option>`).join('');
+  $('stamp').textContent = '更新於 ' + new Date(d.now).toLocaleTimeString();
+  render();
+}
+function render() {
+  const S = DATA.summary, L = DATA.live;
+  const n = S.length, done = S.filter(r => r.commission === true || r.commission === 'TRUE').length;
+  const refl = S.filter(r => r.reflect_correct === true || r.reflect_correct === 'TRUE').length;
+  const avg = n ? Math.round(S.reduce((a, r) => a + Number(r.duration_s || 0), 0) / n) : 0;
+  const playing = L.filter(r => r.phase !== 'finished').length;
+  const pct = (a, b) => b ? Math.round(a / b * 100) + '%' : '—';
+  $('cards').innerHTML = [
+    [n, '完成人次'], [playing, '正在玩'], [pct(done, n), '委託完成率'], [pct(refl, n), '反思答對率'],
+    [avg ? Math.floor(avg / 60) + ' 分 ' + avg % 60 + ' 秒' : '—', '平均遊玩時間'],
+  ].map(([b, s]) => `<div class="card"><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join('');
+
+  const yn = v => v === true || v === 'TRUE' ? '<span class="y">✔</span>' : '<span class="n">✘</span>';
+  const seatSort = (a, b) => (String(a.class) + String(a.seat).padStart(4, '0')).localeCompare(String(b.class) + String(b.seat).padStart(4, '0'));
+  $('tab-sum').innerHTML = n ? `<table><tr><th>班級</th><th>座號</th><th>關卡</th><th>時間</th><th>遊玩</th><th>第一個動作</th><th>圈句次數</th><th>干擾句</th><th>關卡細節</th><th>委託</th><th>反思</th><th>迷思</th></tr>` +
+    [...S].sort(seatSort).map(r => `<tr><td>${esc(r.class)}</td><td>${esc(r.seat)}</td><td>${esc(r.level)}</td><td>${esc(new Date(r.received_at).toLocaleTimeString())}</td>
+      <td>${esc(Math.round(r.duration_s / 60 * 10) / 10)} 分</td><td>${esc(Math.round(r.first_action_ms / 1000))} 秒</td><td>${esc(r.mark_tries)}</td><td>${esc(r.distractor_marks)}</td>
+      <td style="text-align:left;font-size:.9em">${detail(r)}</td><td>${yn(r.commission)}</td>
+      <td>${esc(r.reflect)} ${yn(r.reflect_correct)}</td><td>${String(r.misconceptions || '').split(';').filter(Boolean).map(m => `<span class="tag" title="${esc(misOf(r.level, m)[1])}">${esc(misOf(r.level, m)[0])}</span>`).join('')}</td></tr>`).join('') + '</table>'
+    : '<div class="empty">這個條件下還沒有完成的紀錄。</div>';
+  renderTests();
+
+  const nowT = new Date(DATA.now).getTime();
+  $('tab-live').innerHTML = L.length ? `<table><tr><th>班級</th><th>座號</th><th>關卡</th><th>目前步驟</th><th>最後動作</th><th>多久前</th><th>微霧田 M</th><th>委託</th></tr>` +
+    [...L].sort(seatSort).map(r => {
+      const ago = Math.round((nowT - new Date(r.last_time).getTime()) / 1000);
+      const stuck = r.phase !== 'finished' && ago > 120;
+      return `<tr class="${stuck ? 'stuck' : ''}"><td>${esc(r.class)}</td><td>${esc(r.seat)}</td><td>${esc(r.level)}</td><td>${esc(PHASE[r.phase] || r.phase)}</td><td>${esc(r.last_event)}</td>
+        <td>${ago < 60 ? ago + ' 秒' : Math.round(ago / 60) + ' 分'}${stuck ? '（可能卡住）' : ''}</td><td>${esc(r.M)}</td><td>${r.done === 'Y' ? '<span class="y">✔</span>' : ''}</td></tr>`;
+    }).join('') + '</table><p class="who" style="margin-top:8px">每 20 秒自動更新；超過 2 分鐘沒有動作會標成橘色。</p>'
+    : '<div class="empty">目前沒有學生在玩。</div>';
+
+  const cnt = {}, nLv = {}; S.forEach(r => { nLv[r.level] = (nLv[r.level] || 0) + 1; String(r.misconceptions || '').split(';').filter(Boolean).forEach(m => cnt[r.level + ':' + m] = (cnt[r.level + ':' + m] || 0) + 1); });
+  $('tab-mis').innerHTML = n ? Object.keys(nLv).sort().map(lv => `<h3 style="margin:10px 0 4px;color:#296ca3">第 ${esc(lv)} 關（${nLv[lv]} 人次）</h3><table><tr><th>迷思／錯誤類型</th><th>人數</th><th>比例</th><th style="width:40%"></th></tr>` +
+    Object.keys(MIS[lv] || {}).map(k => { const c = cnt[lv + ':' + k] || 0, d = nLv[lv]; return `<tr><td>${esc(MIS[lv][k][1])}</td><td>${c}</td><td>${pct(c, d)}</td><td><div class="mbar" style="width:${c / d * 100}%"></div></td></tr>`; }).join('') + '</table>').join('') +
+    '<p class="who" style="margin-top:8px">同一位學生可能有多種迷思；比例以完成人次為分母。</p>' : '<div class="empty">還沒有資料。</div>';
+}
+function downloadCSV() {
+  const cols = ['class', 'seat', 'level', 'received_at', 'started_at', 'duration_s', 'first_action_ms', 'mark_tries', 'distractor_marks', 'pred_total', 'pred_G',
+    'final_M', 'final_G', 'wilted', 'commission', 'reflect', 'reflect_correct', 'new_field_tries', 'converts', 'misconceptions', 'variant', 'extra', 'session_id'];
+  const rows = [cols, ...DATA.summary.map(r => cols.map(c => r[c]))];
+  const csv = '﻿' + rows.map(r => r.map(v => `"${String(v === undefined ? '' : v).replace(/"/g, '""')}"`).join(',')).join('\r\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+  a.download = `IRIS_${$('cls').value || 'all'}_${$('date').value || 'all'}.csv`; a.click();
+}
+document.querySelector('.tabs').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return;
+  tab = b.dataset.tab;
+  document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('on', x === b));
+  ['sum', 'live', 'mis', 'test'].forEach(t => $('tab-' + t).classList.toggle('hide', t !== tab));
+  $('cards').classList.toggle('hide', tab === 'test');   // 前後測分頁有自己的統計卡
+};
+['cls', 'date', 'lv'].forEach(id => $(id).onchange = load);
+$('reload').onclick = load;
+$('csv').onclick = () => tab === 'test' ? downloadTestsCSV() : downloadCSV();
+timer = setInterval(() => { if (tab === 'live' && !document.hidden) load(); }, 20000);
+
+// ---------- 前後測與問卷 ----------
+const N_TEST = 24;   // 前後測題數（2026-12-12 起：六個題組 × 四項閱讀能力）
+const DIM = [['sum', '和不變'], ['diff', '差不變'], ['prod', '積不變'], ['quot', '商不變'], ['money', '收入與利潤'], ['data', '圖表與條件'],
+  ['relation', '辨認關係句'], ['object', '辨識對象'], ['condition', '判讀關係與條件'], ['represent', '轉成算式']];
+const SURVEY_Q = ['我喜歡玩 IRIS智慧農法', '玩遊戲讓我更想學數學', '讀委託帖時知道要找哪些句子', 'IRIS 的提示有幫助',
+  '操作容易上手', '畫面和音樂讓我更投入', '遊戲裡的數學和生活有關', '下課也願意再玩'];
+function pairs() {   // 每位學生取最後一次前測、最後一次後測
+  const m = {};
+  (DATA.tests || []).forEach(r => {
+    const k = r.class + '|' + r.seat; m[k] = m[k] || { class: r.class, seat: r.seat };
+    const cur = m[k][r.type];
+    if (!cur || new Date(r.received_at) > new Date(cur.received_at)) m[k][r.type] = r;
+  });
+  return Object.values(m).sort((a, b) => (String(a.class) + String(a.seat).padStart(4, '0')).localeCompare(String(b.class) + String(b.seat).padStart(4, '0')));
+}
+function renderTests() {
+  const P = pairs(), num = v => Number(v) || 0;
+  const pre = P.filter(p => p.pre), post = P.filter(p => p.post), both = P.filter(p => p.pre && p.post);
+  const avg = (arr, f) => arr.length ? (arr.reduce((a, x) => a + f(x), 0) / arr.length) : null;
+  const f1 = v => v === null ? '—' : (Math.round(v * 10) / 10).toString();
+  const gain = avg(both, p => num(p.post.total) - num(p.pre.total));
+  const cards = [[pre.length, '前測人數'], [post.length, '後測人數'], [f1(avg(pre, p => num(p.pre.total))) + ' / ' + N_TEST, '前測平均'],
+    [f1(avg(post, p => num(p.post.total))) + ' / ' + N_TEST, '後測平均'], [gain === null ? '—' : (gain >= 0 ? '+' : '') + f1(gain), `平均進步（${both.length} 人前後都有）`]];
+  const sgn = d => d > 0 ? `<span class="y">+${d}</span>` : d < 0 ? `<span class="n">${d}</span>` : '0';
+  const cell = (p, k) => p ? esc(p[k]) : '—';
+  let h = `<div class="cards">${cards.map(([b, s]) => `<div class="card"><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join('')}</div>`;
+  if (!P.length) { $('tab-test').innerHTML = h + '<div class="empty">還沒有前後測資料（此分頁只依班級篩選，不看日期）。</div>'; return; }
+  h += `<h3 style="margin:6px 0;color:#296ca3">各向度平均（題組各 4 題；閱讀能力各 6 題）</h3><table><tr><th>向度</th><th>前測</th><th>後測</th><th>變化（前後都有的學生）</th></tr>` +
+    DIM.map(([k, n]) => { const a = avg(pre, p => num(p.pre[k])), b = avg(post, p => num(p.post[k])), g = avg(both, p => num(p.post[k]) - num(p.pre[k]));
+      return `<tr><td>${n}</td><td>${f1(a)}</td><td>${f1(b)}</td><td>${g === null ? '—' : (g > 0 ? '<span class="y">+' : g < 0 ? '<span class="n">' : '<span>') + f1(g) + '</span>'}</td></tr>`; }).join('') + '</table>';
+  h += `<h3 style="margin:14px 0 6px;color:#296ca3">每位學生</h3><table><tr><th>班級</th><th>座號</th><th>前測（卷）</th><th>後測（卷）</th><th>進步</th>${DIM.map(d => `<th>${d[1]}</th>`).join('')}<th>前／後測用時</th></tr>` +
+    P.map(p => `<tr><td>${esc(p.class)}</td><td>${esc(p.seat)}</td><td>${p.pre ? `${esc(p.pre.total)}（${esc(p.pre.form)}）` : '—'}</td><td>${p.post ? `${esc(p.post.total)}（${esc(p.post.form)}）` : '—'}</td>
+      <td>${p.pre && p.post ? sgn(num(p.post.total) - num(p.pre.total)) : ''}</td>${DIM.map(([k]) => `<td>${cell(p.pre, k)}→${cell(p.post, k)}</td>`).join('')}
+      <td>${p.pre ? Math.round(num(p.pre.duration_s) / 60) + ' 分' : '—'}／${p.post ? Math.round(num(p.post.duration_s) / 60) + ' 分' : '—'}</td></tr>`).join('') + '</table>';
+  const S = DATA.survey || [];
+  h += `<h3 style="margin:14px 0 6px;color:#296ca3">問卷（${S.length} 份，1＝非常不同意，5＝非常同意）</h3>`;
+  if (S.length) {
+    h += '<table><tr><th>題目</th><th>平均</th><th style="width:40%"></th></tr>' + SURVEY_Q.map((q, i) => {
+      const a = avg(S, r => num(r['s' + (i + 1)])); return `<tr><td>${esc(q)}</td><td>${f1(a)}</td><td><div class="mbar" style="background:#296ca3;width:${a / 5 * 100}%"></div></td></tr>`; }).join('') + '</table>';
+    const open = S.filter(r => r.like || r.improve);
+    if (open.length) h += '<table style="margin-top:10px"><tr><th>座號</th><th>最喜歡</th><th>需要改進</th></tr>' + open.map(r => `<tr><td>${esc(r.class)}-${esc(r.seat)}</td><td style="white-space:normal">${esc(r.like)}</td><td style="white-space:normal">${esc(r.improve)}</td></tr>`).join('') + '</table>';
+  } else h += '<div class="empty">還沒有問卷。</div>';
+  h += '<p class="who" style="margin-top:8px">在這個分頁按「下載 CSV」會下載前後測明細（含每題作答）。測驗題目為草稿，正式施測前需審查。</p>';
+  $('tab-test').innerHTML = h;
+}
+function downloadTestsCSV() {
+  const cols = ['class', 'seat', 'type', 'form', 'received_at', 'started_at', 'duration_s', 'answer_changes', 'total', ...DIM.map(d => d[0]), 'answers', 'item_times', 'session_id'];
+  const rows = [cols, ...(DATA.tests || []).map(r => cols.map(c => r[c]))];
+  const csv = '\ufeff' + rows.map(r => r.map(v => `"${String(v === undefined ? '' : v).replace(/"/g, '""')}"`).join(',')).join('\r\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+  a.download = `IRIS_前後測_${$('cls').value || 'all'}.csv`; a.click();
+}
+
+function demoData() {
+  const now = new Date(), iso = m => new Date(now - m * 60000).toISOString();
+  const mk = (seat, o) => Object.assign({ class: '601', seat, level: 1, received_at: iso(seat), started_at: iso(seat + 9), duration_s: 420 + seat * 13,
+    first_action_ms: 12000 + seat * 900, mark_tries: 1, distractor_marks: 0, pred_total: 10, pred_G: 4, final_M: 6, final_G: 4, wilted: 0,
+    commission: true, reflect: 'A', reflect_correct: true, new_field_tries: 0, converts: 2, misconceptions: '' }, o);
+  return {
+    user: 'teacher@example.com（示範）', now: now.toISOString(), classes: ['601', '602'],
+    tests: [
+      { class: '601', seat: 1, type: 'pre', form: 'A', received_at: iso(9000), duration_s: 840, total: 12, sum: 3, diff: 2, prod: 2, quot: 2, money: 2, data: 1, relation: 4, object: 3, condition: 2, represent: 3 },
+      { class: '601', seat: 1, type: 'post', form: 'B', received_at: iso(5), duration_s: 700, total: 19, sum: 4, diff: 4, prod: 3, quot: 2, money: 3, data: 3, relation: 6, object: 5, condition: 4, represent: 4 },
+      { class: '601', seat: 2, type: 'pre', form: 'A', received_at: iso(9000), duration_s: 960, total: 10, sum: 2, diff: 1, prod: 2, quot: 2, money: 2, data: 1, relation: 3, object: 3, condition: 1, represent: 3 },
+      { class: '601', seat: 2, type: 'post', form: 'B', received_at: iso(6), duration_s: 820, total: 14, sum: 3, diff: 3, prod: 2, quot: 2, money: 2, data: 2, relation: 4, object: 3, condition: 4, represent: 3 },
+      { class: '601', seat: 3, type: 'pre', form: 'A', received_at: iso(9000), duration_s: 780, total: 15, sum: 3, diff: 3, prod: 3, quot: 2, money: 2, data: 2, relation: 4, object: 4, condition: 3, represent: 4 }],
+    survey: [{ class: '601', seat: 1, s1: 5, s2: 4, s3: 4, s4: 5, s5: 4, s6: 5, s7: 4, s8: 5, like: '下雨的時候尺會動', improve: '' },
+      { class: '601', seat: 2, s1: 4, s2: 3, s3: 3, s4: 4, s5: 3, s6: 5, s7: 3, s8: 4, like: '小茶農', improve: '字有點多' }],
+    summary: [mk(1), mk(2, { pred_G: 6, misconceptions: 'G_unchanged' }), mk(3, { mark_tries: 3, distractor_marks: 2, misconceptions: 'distractor' }),
+      mk(5, { final_M: 7, final_G: 3, wilted: 1, commission: false, misconceptions: 'over_water' }),
+      mk(7, { pred_total: 12, pred_G: 6, reflect: 'B', reflect_correct: false, misconceptions: 'G_unchanged;total_changes;reflect_B' }), mk(8),
+      mk(9, { level: 2, variant: 'L2-V1-direct', extra: '{"predA":"same","predB":"same","ruler":{"before":[20],"after1":[10,30]},"change":10,"decision":"cover"}', misconceptions: 'same_rain_same_change;diff_of_increase' }),
+      mk(10, { level: 2, variant: 'L2-V1-direct', extra: '{"predA":"bigger","predB":"same","ruler":{"before":[20],"after1":[30]},"change":10,"decision":"cover"}' })],
+    live: [{ class: '601', seat: 4, level: 1, phase: 'operate', last_event: 'convert', last_time: iso(.3), M: 5, done: '' },
+      { class: '601', seat: 6, level: 1, phase: 'read', last_event: 'mark_submit', last_time: iso(3.5), M: '', done: '' },
+      { class: '601', seat: 1, level: 1, phase: 'finished', last_event: 'summary', last_time: iso(1), M: 6, done: 'Y' }],
+  };
+}
+load();
+</script>
+</body>
+</html>

@@ -1,0 +1,23 @@
+{
+  "version": "tournament-v1-2026-12-05",
+  "profile_locked": "balanced",
+  "hard_gate_definitions": {
+    "HG1_browser_static": "單頁瀏覽器、GitHub Pages、無後端金鑰、平板與筆電可玩",
+    "HG2_math_is_the_verb": "四種不變由玩家操作本身體現，不是另外出題",
+    "HG3_research_boundary": "計分可重現、手速不影響計分、無執行時 AI 生成題目、可匯出一人一列 CSV",
+    "HG4_asset_feasible": "以現有 2D 角色 + Blender 自製低多邊形場景即可完成，不需 3D 角色動畫",
+    "HG5_age_fit": "五、六年級閱讀量與操作負荷可承受"
+  },
+  "candidates": [
+    {"id": "A", "name": "梯田水路工程師", "hard_gates": {"HG1_browser_static": true, "HG2_math_is_the_verb": true, "HG3_research_boundary": true, "HG4_asset_feasible": true, "HG5_age_fit": true}, "scores": {"game_experience": 80, "research_validity": 82, "development_feasibility": 74}, "evidence_level": "ai_pre_score", "confidence": "medium"},
+    {"id": "B", "name": "茶農四季漫遊", "hard_gates": {"HG1_browser_static": true, "HG2_math_is_the_verb": true, "HG3_research_boundary": true, "HG4_asset_feasible": true, "HG5_age_fit": true}, "scores": {"game_experience": 84, "research_validity": 76, "development_feasibility": 58}, "evidence_level": "ai_pre_score", "confidence": "medium"},
+    {"id": "C", "name": "天秤市集", "hard_gates": {"HG1_browser_static": true, "HG2_math_is_the_verb": true, "HG3_research_boundary": true, "HG4_asset_feasible": true, "HG5_age_fit": true}, "scores": {"game_experience": 72, "research_validity": 90, "development_feasibility": 84}, "evidence_level": "ai_pre_score", "confidence": "medium"},
+    {"id": "D", "name": "乾旱怪塔防", "hard_gates": {"HG1_browser_static": true, "HG2_math_is_the_verb": true, "HG3_research_boundary": false, "HG4_asset_feasible": true, "HG5_age_fit": true}, "scores": {"game_experience": 86, "research_validity": 55, "development_feasibility": 70}, "evidence_level": "ai_pre_score", "confidence": "medium"},
+    {"id": "E", "name": "茶箱物流站", "hard_gates": {"HG1_browser_static": true, "HG2_math_is_the_verb": true, "HG3_research_boundary": true, "HG4_asset_feasible": true, "HG5_age_fit": true}, "scores": {"game_experience": 76, "research_validity": 84, "development_feasibility": 78}, "evidence_level": "ai_pre_score", "confidence": "medium"},
+    {"id": "F", "name": "關係句偵探", "hard_gates": {"HG1_browser_static": true, "HG2_math_is_the_verb": true, "HG3_research_boundary": true, "HG4_asset_feasible": true, "HG5_age_fit": true}, "scores": {"game_experience": 70, "research_validity": 86, "development_feasibility": 76}, "evidence_level": "ai_pre_score", "confidence": "medium"},
+    {"id": "G", "name": "農法卡牌季", "hard_gates": {"HG1_browser_static": true, "HG2_math_is_the_verb": true, "HG3_research_boundary": true, "HG4_asset_feasible": true, "HG5_age_fit": true}, "scores": {"game_experience": 74, "research_validity": 88, "development_feasibility": 86}, "evidence_level": "ai_pre_score", "confidence": "medium"},
+    {"id": "H", "name": "雙人分田合作", "hard_gates": {"HG1_browser_static": true, "HG2_math_is_the_verb": true, "HG3_research_boundary": false, "HG4_asset_feasible": true, "HG5_age_fit": true}, "scores": {"game_experience": 82, "research_validity": 50, "development_feasibility": 72}, "evidence_level": "ai_pre_score", "confidence": "medium"},
+    {"id": "I", "name": "梯田守護者（B＋A 重組）", "hard_gates": {"HG1_browser_static": true, "HG2_math_is_the_verb": true, "HG3_research_boundary": true, "HG4_asset_feasible": true, "HG5_age_fit": true}, "scores": {"game_experience": 86, "research_validity": 84, "development_feasibility": 66}, "evidence_level": "ai_pre_score", "confidence": "medium"},
+    {"id": "J", "name": "茶山委託帖（I＋F 簡化）", "hard_gates": {"HG1_browser_static": true, "HG2_math_is_the_verb": true, "HG3_research_boundary": true, "HG4_asset_feasible": true, "HG5_age_fit": true}, "scores": {"game_experience": 86, "research_validity": 88, "development_feasibility": 76}, "evidence_level": "ai_pre_score", "confidence": "medium"}
+  ]
+}

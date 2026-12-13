@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IRIS智慧農法｜小測驗</title>
+<link rel="stylesheet" href="css/game.css">
+<style>
+  html, body { overflow: auto; }
+  body { background: #d3dae3 url(assets/hub_bg.jpg) center / cover fixed; min-height: 100%; }
+  .wrap { max-width: 62em; margin: 0 auto; padding: 1em; display: flex; flex-direction: column; gap: 1em; }
+  .bar2 { height: .6em; background: #c3c6dc; border-radius: 1em; overflow: hidden; margin-top: .4em; }
+  .bar2 i { display: block; height: 100%; background: var(--blue); transition: width .3s; }
+  header { padding: .8em 1.2em; }
+  header h1 { color: var(--blue); font-size: 1.5em; display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: .5em; }
+  header h1 span { font-size: .6em; color: #3d5266; }
+  .main { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 1em; }
+  @media (max-width: 760px) { .main { grid-template-columns: 1fr; } }
+  .card { padding: 1em 1.2em; line-height: 1.9; }
+  .card h2 { color: var(--blue); font-size: 1.05em; margin-bottom: .3em; }
+  .passage p { margin: .2em 0; }
+.ptable { border-collapse: collapse; margin: .5em 0; font-size: .92em; }
+.ptable th, .ptable td { border: 1px solid #9fb3c8; padding: .3em .55em; text-align: center; }
+.ptable tr:first-child th { background: #e5e6f5; }
+.ptable th:first-child { text-align: left; white-space: nowrap; }
+  .q { font-weight: 800; font-size: 1.12em; margin-bottom: .7em; }
+  .choice { display: block; width: 100%; text-align: left; background: #fff; border: 2px solid #9fb3c8; border-radius: 6px; padding: .6em .9em; margin: .45em 0; color: var(--ink); line-height: 1.6; }
+  .choice b { color: var(--blue); margin-right: .6em; }
+  .choice.on { border-color: var(--blue); background: #d6e6f5; box-shadow: inset 0 0 0 2px var(--blue); }
+  .nav { display: flex; justify-content: space-between; gap: .6em; margin-top: .8em; flex-wrap: wrap; }
+  .grid { display: flex; flex-wrap: wrap; gap: .5em; margin: .8em 0; }
+  .grid button { width: 2.6em; height: 2.6em; border-radius: 50%; border: 2px solid var(--blue); background: #fff; color: var(--blue); font-weight: 800; }
+  .grid button.done { background: var(--blue); color: #fff; }
+  .lk { width: 100%; border-collapse: collapse; margin: .5em 0; }
+  .lk th, .lk td { border-bottom: 1px solid #c3c9da; padding: .45em .3em; text-align: center; font-size: .92em; }
+  .lk td:first-child { text-align: left; }
+  .lk input { width: 1.4em; height: 1.4em; }
+  textarea { width: 100%; font: inherit; padding: .5em; border: 2px solid #9fb3c8; border-radius: 6px; min-height: 4.5em; margin: .3em 0 .8em; }
+  input[type=text] { font: inherit; padding: .4em .6em; border: 2px solid var(--blue); border-radius: 4px; width: 7em; }
+  .warn { color: var(--warn); font-weight: 800; }
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<div id="toast" class="tile"></div>
+<script type="module" src="js/test.js"></script>
+</body>
+</html>

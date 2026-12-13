@@ -1,0 +1,28 @@
+{
+  "profile": "balanced",
+  "scores": {
+    "L": 70.0,
+    "E": 86.0,
+    "M": 78.0,
+    "A": 68.0,
+    "G": 25.0,
+    "C": 50.0
+  },
+  "weights": {
+    "L": 0.4,
+    "E": 0.2,
+    "M": 0.15,
+    "A": 0.25,
+    "G": 0.15,
+    "C": 0.1
+  },
+  "positive_score": 73.9,
+  "guessing_penalty": 3.75,
+  "overload_penalty": 5.0,
+  "R_edu": 65.15,
+  "status": "revise",
+  "flags": {
+    "integrity_review": false,
+    "overload_review": false
+  }
+}

@@ -1,0 +1,65 @@
+project_id: tea-garden-math-game
+mode: checkpoint
+current_phase: dt-prototype         # 八關全部可玩，每次重玩數據不同（2026-12-12）；等學生試玩與專家審查
+requirements_version: 0.1
+gate_status: passed                  # 視覺方向已選定；進行 DT 原型
+dt_handoff: pending
+sdlc_release: pending
+final_acceptance: pending
+game_design:
+  modes: [production, research-game]
+  reward_profile: balanced           # 使用者 2026-12-05 選定（2-1）；wL .40 wE .20 wM .15 wA .25
+  penalties: {pG: 0.15, pC: 0.10}    # 預設值（假設），未設 G/C 硬關卡
+  thresholds: {G: 75, R: 85, D: 75, R_edu_prototype: 75}
+  gameplay_selected: J 茶山委託帖（使用者 2026-12-05 選 1-1）
+  visual_selected: 3 霧山台式復古（使用者 2026-12-05 選 3）
+confirmed:
+  - 互動模式 checkpoint（使用者 2026-12-05 選 1-2）
+  - 教育獎勵權重 Balanced（使用者 2026-12-05 選 2-1）
+  - 視覺方向：即時 3D，Three.js + Blender 模型（使用者 2026-12-05 選 3-2）
+  - 專案簡介 v0.1 核准（使用者 2026-12-05 選 3-1）
+  - 名稱改為 IRIS智慧農法，八關（含第八關東方美人茶；使用者選 2-2）
+  - 視覺方向：3 霧山台式復古（藍白花磚 UI，#296CA3／#E5E6F5／#35E9D1；使用者選 3）
+  - 早上的七關試題式版本被否決：「像線上試題，不是遊戲」
+  - 對象國小五、六年級；數學四種不變（和、差、積、商）＋四項閱讀能力
+  - 交付：瀏覽器單頁、繁體中文、平板與筆電、前後測、問卷、CSV、Apps Script、GitHub Pages
+  - 借款方案 B（借 2000、次年還 2200、每局一次）；後測用社區儲水情境
+  - 第六關單場市集借款：借 500、收攤後還 550 或 600（使用者 2026-12-12「維持 500」）
+  - 閱讀鷹架逐關撤除：前兩關帶著走，後面關卡逐步讓學生自己轉成圖表與判讀條件（使用者 2026-12-12）
+assumptions:
+  - G/C 懲罰採預設 0.15/0.10，無硬關卡
+  - 主角使用 1201 資料夾的茶農男孩設定圖，切成 2D 紙片角色放進 3D 場景
+  - 學校設備可執行 WebGL（需實測）
+  - 霧山風格對比較低：原型中霧只放在遠景，互動物件用高對比青色標示（待試玩確認）
+open_questions:
+  - 一次課堂的實際可用時間（1 節 40 分或 2 節）
+artifacts:
+  brief: design/01-project-brief.md
+  tournament_report: design/02-game-design-tournament.md
+  scorecard: design/scorecard.json
+  decision_log: design/decision-log.md
+  visual_comparison: design/visual/index.html   # 三方向：toon / diorama / fog（renders/*.png）
+  blender_scene: design/visual/blender/terrace_scene.py
+  sprites: design/visual/sprites/
+  prototype: design/prototype/index.html        # 茶山地圖（選關、進度）；level1.html、level2.html
+  prototype_core: design/prototype/js/core.js    # 共用：3D、小茶農、讀委託、結果頁、紀錄；各關 js/levelN.js
+  level2_spec: design/06-level2-design.md
+  pre_post_tests: design/08-pre-post-tests.md      # 題目 prototype/js/tests.js，頁面 prototype/test.html；2026-12-12 擴充為 24 題（草稿待審）
+  overview: design/15-eight-levels-overview.md      # 八關總覽
+  scaffold_fading: design/07-scaffold-fading.md
+  levels3_5: design/11-levels3-5-design.md
+  level6_random_data: design/12-level6-and-random-data.md   # 第六關廟口市集＋各關隨機數據產生器
+  level8_spec: design/14-level8-design.md   # 東方美人茶：兩種氣候情境比較＋萎凋決策＋說明證據；IRIS 只追問
+  beauty_scene: design/visual/blender/beauty_scene.py   # → prototype/assets/beauty_env.glb
+  level7_spec: design/13-level7-design.md   # 十年帳本：讀圖表、選指標、用資料檢查說法
+  market_scene: design/visual/blender/market_scene.py   # → prototype/assets/market_env.glb
+  github_pages_guide: design/10-github-pages.md   # 發布資料夾由 design/deploy/build_site.ps1 產生到 github-pages\   # 閱讀鷹架逐關撤除（使用者 2026-12-12 核准）
+  slope_scene: design/visual/blender/slope_scene.py   # 第二關環境 → prototype/assets/slope_env.glb
+  prototype_test_plan: design/03-prototype-test-plan.md
+  audio_design: design/04-audio-design.md
+  backend_design: design/05-data-backend.md
+  backend: design/backend/   # Code.gs、Dashboard.html、部署說明.md、mock_server.py
+required_tests: [test-items-expert-review, test-forms-equivalence-pilot, student-playtest-L1, student-playtest-L2, tablet-30fps, tablet-ruler-drag, offline-assets, apps-script-deploy-test, l2-variant-language-review, student-playtest-L3-5, l3-5-variant-language-review, tablet-tap-boxes-L4-5, student-playtest-L6, l6-language-review, random-data-teacher-review, student-playtest-L7, l7-language-review, tablet-tap-3row-chart-L7, apps-script-redeploy-after-extra-fix, student-playtest-L8, l8-science-content-review, l8-language-review, tablet-L8, posttest-24-items-expert-review, posttest-table-readability-tablet, apps-script-setup-rerun-tests-columns]
+passed_tests: [dev-browser-playthrough-L1, telemetry-mock-e2e, telemetry-offline-retry, dashboard-demo-render, dev-browser-playthrough-L2-both-branches, l2-variants-numbers, l1-regression-after-refactor, dashboard-level-aware, pre-post-mock-e2e, survey-mock-e2e, dashboard-tests-tab, save-per-student, save-best-result-ledger, save-cloud-restore-mock, random-generators-400x-per-template, dev-browser-playthrough-L1-6-random, dashboard-L6, l7-generator-400x-balanced, dev-browser-playthrough-L7-both-paths, dashboard-L7, l8-generator-400x, dev-browser-playthrough-L8-both-paths, dashboard-L8, posttest-unlock-after-L8, posttest-24-items-mock-e2e, test-forms-structure-equal, dashboard-tests-6-groups]   # 2026-12-12 第二關兩條路線、三版本數值、第一關回歸
+known_limitations:
+  - 所有評分皆為 AI 預評（ai_pre_score），信心上限 medium，非玩家證據

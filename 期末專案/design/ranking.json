@@ -1,0 +1,211 @@
+{
+  "ranking_method": "pareto_front_then_minimum_dimension_then_mean_then_id",
+  "ranked": [
+    {
+      "id": "J",
+      "name": "茶山委託帖（I＋F 簡化）",
+      "hard_gates": {
+        "HG1_browser_static": true,
+        "HG2_math_is_the_verb": true,
+        "HG3_research_boundary": true,
+        "HG4_asset_feasible": true,
+        "HG5_age_fit": true
+      },
+      "scores": {
+        "game_experience": 86,
+        "research_validity": 88,
+        "development_feasibility": 76
+      },
+      "evidence_level": "ai_pre_score",
+      "confidence": "medium",
+      "pareto_front": 1,
+      "minimum_dimension": 76,
+      "mean_score": 83.33
+    },
+    {
+      "id": "E",
+      "name": "茶箱物流站",
+      "hard_gates": {
+        "HG1_browser_static": true,
+        "HG2_math_is_the_verb": true,
+        "HG3_research_boundary": true,
+        "HG4_asset_feasible": true,
+        "HG5_age_fit": true
+      },
+      "scores": {
+        "game_experience": 76,
+        "research_validity": 84,
+        "development_feasibility": 78
+      },
+      "evidence_level": "ai_pre_score",
+      "confidence": "medium",
+      "pareto_front": 1,
+      "minimum_dimension": 76,
+      "mean_score": 79.33
+    },
+    {
+      "id": "G",
+      "name": "農法卡牌季",
+      "hard_gates": {
+        "HG1_browser_static": true,
+        "HG2_math_is_the_verb": true,
+        "HG3_research_boundary": true,
+        "HG4_asset_feasible": true,
+        "HG5_age_fit": true
+      },
+      "scores": {
+        "game_experience": 74,
+        "research_validity": 88,
+        "development_feasibility": 86
+      },
+      "evidence_level": "ai_pre_score",
+      "confidence": "medium",
+      "pareto_front": 1,
+      "minimum_dimension": 74,
+      "mean_score": 82.67
+    },
+    {
+      "id": "C",
+      "name": "天秤市集",
+      "hard_gates": {
+        "HG1_browser_static": true,
+        "HG2_math_is_the_verb": true,
+        "HG3_research_boundary": true,
+        "HG4_asset_feasible": true,
+        "HG5_age_fit": true
+      },
+      "scores": {
+        "game_experience": 72,
+        "research_validity": 90,
+        "development_feasibility": 84
+      },
+      "evidence_level": "ai_pre_score",
+      "confidence": "medium",
+      "pareto_front": 1,
+      "minimum_dimension": 72,
+      "mean_score": 82.0
+    },
+    {
+      "id": "A",
+      "name": "梯田水路工程師",
+      "hard_gates": {
+        "HG1_browser_static": true,
+        "HG2_math_is_the_verb": true,
+        "HG3_research_boundary": true,
+        "HG4_asset_feasible": true,
+        "HG5_age_fit": true
+      },
+      "scores": {
+        "game_experience": 80,
+        "research_validity": 82,
+        "development_feasibility": 74
+      },
+      "evidence_level": "ai_pre_score",
+      "confidence": "medium",
+      "pareto_front": 2,
+      "minimum_dimension": 74,
+      "mean_score": 78.67
+    },
+    {
+      "id": "F",
+      "name": "關係句偵探",
+      "hard_gates": {
+        "HG1_browser_static": true,
+        "HG2_math_is_the_verb": true,
+        "HG3_research_boundary": true,
+        "HG4_asset_feasible": true,
+        "HG5_age_fit": true
+      },
+      "scores": {
+        "game_experience": 70,
+        "research_validity": 86,
+        "development_feasibility": 76
+      },
+      "evidence_level": "ai_pre_score",
+      "confidence": "medium",
+      "pareto_front": 2,
+      "minimum_dimension": 70,
+      "mean_score": 77.33
+    },
+    {
+      "id": "I",
+      "name": "梯田守護者（B＋A 重組）",
+      "hard_gates": {
+        "HG1_browser_static": true,
+        "HG2_math_is_the_verb": true,
+        "HG3_research_boundary": true,
+        "HG4_asset_feasible": true,
+        "HG5_age_fit": true
+      },
+      "scores": {
+        "game_experience": 86,
+        "research_validity": 84,
+        "development_feasibility": 66
+      },
+      "evidence_level": "ai_pre_score",
+      "confidence": "medium",
+      "pareto_front": 2,
+      "minimum_dimension": 66,
+      "mean_score": 78.67
+    },
+    {
+      "id": "B",
+      "name": "茶農四季漫遊",
+      "hard_gates": {
+        "HG1_browser_static": true,
+        "HG2_math_is_the_verb": true,
+        "HG3_research_boundary": true,
+        "HG4_asset_feasible": true,
+        "HG5_age_fit": true
+      },
+      "scores": {
+        "game_experience": 84,
+        "research_validity": 76,
+        "development_feasibility": 58
+      },
+      "evidence_level": "ai_pre_score",
+      "confidence": "medium",
+      "pareto_front": 3,
+      "minimum_dimension": 58,
+      "mean_score": 72.67
+    }
+  ],
+  "eliminated": [
+    {
+      "id": "D",
+      "name": "乾旱怪塔防",
+      "hard_gates": {
+        "HG1_browser_static": true,
+        "HG2_math_is_the_verb": true,
+        "HG3_research_boundary": false,
+        "HG4_asset_feasible": true,
+        "HG5_age_fit": true
+      },
+      "scores": {
+        "game_experience": 86,
+        "research_validity": 55,
+        "development_feasibility": 70
+      },
+      "evidence_level": "ai_pre_score",
+      "confidence": "medium"
+    },
+    {
+      "id": "H",
+      "name": "雙人分田合作",
+      "hard_gates": {
+        "HG1_browser_static": true,
+        "HG2_math_is_the_verb": true,
+        "HG3_research_boundary": false,
+        "HG4_asset_feasible": true,
+        "HG5_age_fit": true
+      },
+      "scores": {
+        "game_experience": 82,
+        "research_validity": 50,
+        "development_feasibility": 72
+      },
+      "evidence_level": "ai_pre_score",
+      "confidence": "medium"
+    }
+  ]
+}

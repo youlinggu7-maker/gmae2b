@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IRIS智慧農法｜茶山地圖</title>
+<link rel="stylesheet" href="css/game.css">
+<style>
+  html, body { overflow: auto; }
+  body { background: #d3dae3 url(assets/hub_bg.jpg) center / cover fixed; min-height: 100%; }
+  .wrap { max-width: 64em; margin: 0 auto; padding: 1.2em; }
+  header { padding: .9em 1.3em; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: .6em; }
+  header h1 { color: var(--blue); font-size: 1.9em; }
+  header .me { display: flex; gap: .8em; flex-wrap: wrap; font-weight: 800; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(13em, 1fr)); gap: 1em; margin-top: 1.2em; }
+  .lv { padding: .9em 1em; display: flex; flex-direction: column; gap: .3em; color: var(--ink); text-decoration: none; min-height: 9.5em; }
+  .lv .n { font-size: .85em; color: #3d5266; font-weight: 800; }
+  .lv h2 { font-size: 1.3em; color: var(--blue); }
+  .lv .m { font-size: .9em; }
+  .lv .st { margin-top: auto; font-weight: 800; }
+  .lv.lock { filter: grayscale(.8); opacity: .65; pointer-events: none; }
+  .lv.soon .st { color: #8a97a8; }
+  .lv:not(.lock):not(.soon):hover { transform: translateY(-3px); }
+  .me button { font-size: .85em; padding: .25em .7em; }
+  .login { padding: 1.2em 1.4em; margin-top: 1.2em; line-height: 1.8; }
+  .login h2 { color: var(--blue); }
+  .login input { font: inherit; padding: .4em .6em; border: 2px solid var(--blue); border-radius: 4px; width: 7em; }
+  .login .row { display: flex; gap: .8em; flex-wrap: wrap; align-items: center; margin-top: .6em; }
+  .note { font-size: .85em; color: #3d5266; }
+  footer { margin-top: 1.2em; padding: .7em 1em; font-size: .85em; display: flex; justify-content: space-between; flex-wrap: wrap; gap: .5em; align-items: center; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="tile">
+    <div><h1 class="serif">IRIS智慧農法</h1><div>茶山委託帖：接下山上鄰居的委託，用數學把茶園照顧好。</div></div>
+    <div class="me" id="me"></div>
+  </header>
+  <div class="login tile hide" id="login">
+    <h2 class="serif">你是誰？</h2>
+    <p>輸入班級和座號，就會打開你自己的茶園存檔。換了平板也一樣，輸入同樣的班級和座號就能接著玩。</p>
+    <div class="row">
+      <label>班級 <input id="cls" maxlength="20" placeholder="例 601"></label>
+      <label>座號 <input id="sid" maxlength="12" inputmode="numeric" placeholder="例 12"></label>
+      <button class="btn" id="enter">進入茶山</button>
+      <button class="btn ghost" id="guest">先看看（不存檔到雲端）</button>
+    </div>
+    <p class="note" id="loginMsg"></p>
+  </div>
+  <div class="grid" id="grid"></div>
+  <footer class="tile">
+    <span id="saveNote"></span>
+    <button class="btn ghost" id="reset">清除這台裝置上「我」的進度</button>
+  </footer>
+</div>
+<script type="module">
+import { LEVELS, Progress, Profile, CONFIG, endpoint } from './js/store.js';
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const NUM = '一二三四五六七八';
+const q = location.search;
+const guestKey = 'iris_guest';
+
+function draw() {
+  const me = Profile.get(), signed = !!(me.cls && me.seat), guest = sessionStorage.getItem(guestKey) === '1';
+  $('login').classList.toggle('hide', signed || guest);
+  $('grid').classList.toggle('hide', !signed && !guest);
+  $('reset').classList.toggle('hide', !signed && !guest);
+  const w = Progress.wallet();
+  $('me').innerHTML = (signed ? `<span>${esc(me.cls)} 班 ${esc(me.seat)} 號</span>` : guest ? '<span>訪客</span>' : '') +
+    (signed || guest ? `<span>資金 $${w.money.toLocaleString()}</span><span>信用 ${'★'.repeat(w.credit)}${'☆'.repeat(5 - w.credit)}</span><button class="btn ghost" id="switch">換人</button>` : '');
+  if ($('switch')) $('switch').onclick = () => { Profile.clear(); sessionStorage.removeItem(guestKey); $('loginMsg').textContent = ''; $('cls').value = localStorage.getItem('iris_class') || ''; $('sid').value = ''; draw(); };
+  $('saveNote').textContent = endpoint() ? '進度存在這台裝置，也會備份給老師的試算表；換平板時輸入同樣的班級和座號就能還原。' : '進度只存在這台裝置（老師還沒有設定後台）。換裝置會從頭開始。';
+  if (!signed && !guest) return;
+  const pre = Progress.test('pre'), post = Progress.test('post'), postOpen = Progress.postOpen();
+  const preCard = `<a class="lv tile" href="test.html${q ? q + '&' : '?'}type=pre"><span class="n">出發前</span><h2 class="serif">前測</h2><span class="m">社區用水小測驗（24 題）</span><span class="st">${pre ? '✔ 已完成' : CONFIG.requirePretest ? '▶ 先做這個' : '▶ 開始'}</span></a>`;
+  const postCard = `<a class="lv tile ${postOpen ? '' : 'lock'}" href="${postOpen ? `test.html${q ? q + '&' : '?'}type=post` : '#'}"><span class="n">完成八關後</span><h2 class="serif">後測與問卷</h2><span class="m">社區用水小測驗（24 題）＋心得</span><span class="st">${post ? '✔ 已完成' : postOpen ? '▶ 開始' : '🔒 完成第八關後開放'}</span></a>`;
+  $('grid').innerHTML = preCard + LEVELS.map(l => {
+    const r = Progress.level(l.id), open = Progress.unlocked(l.id);
+    const cls = !l.ready ? 'soon' : open ? '' : 'lock';
+    const st = !l.ready ? '製作中'
+      : r && r.best && r.best.commission ? `✔ 委託完成（挑戰 ${r.tries} 次）`
+      : r ? (Progress.passed(l.id) ? `已挑戰 ${r.tries} 次，可再試一次` : `挑戰 ${r.tries} 次，再試試看！`)
+      : open ? '▶ 開始' : l.id === 1 ? '🔒 先完成前測' : '🔒 完成上一關的委託後開放';
+    return `<a class="lv tile ${cls}" href="${l.ready && open ? l.page + q : '#'}"><span class="n">第${NUM[l.id - 1]}關</span><h2 class="serif">${l.title}</h2><span class="m">${l.math}</span><span class="st">${st}</span></a>`;
+  }).join('') + postCard;
+}
+
+$('cls').value = Profile.get().cls || localStorage.getItem('iris_class') || '';
+$('enter').onclick = async () => {
+  const cls = $('cls').value.trim(), seat = $('sid').value.trim();
+  if (!cls || !seat) { $('loginMsg').textContent = '請填班級和座號。'; return; }
+  Profile.set({ cls, seat }); localStorage.setItem('iris_class', cls); sessionStorage.removeItem(guestKey);
+  $('enter').disabled = true; $('loginMsg').textContent = '讀取存檔中…';
+  const r = await Progress.restore();
+  $('enter').disabled = false;
+  $('loginMsg').textContent = '';
+  draw();
+  if (r === 'restored') toast('已從雲端還原你的存檔');
+  else if (r === 'offline' || r === 'error') toast('暫時連不到雲端，先使用這台裝置上的存檔');
+};
+$('guest').onclick = () => { Profile.clear(); sessionStorage.setItem(guestKey, '1'); draw(); };
+$('reset').onclick = () => {
+  if (!confirm('確定要清除這台裝置上「目前這位玩家」的進度嗎？（已備份給老師的紀錄不會被刪除，下次登入可能會再從雲端還原）')) return;
+  Progress.clear(); draw();
+};
+function toast(t) { const e = document.createElement('div'); e.className = 'tile'; e.id = 'toast'; e.textContent = t; e.style.opacity = 1; document.body.appendChild(e); setTimeout(() => e.remove(), 2200); }
+draw();
+</script>
+</body>
+</html>

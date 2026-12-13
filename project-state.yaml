@@ -1,20 +1,37 @@
-project: little-dream-demon-finance
-version: 0.2.0
+project: little-dream-demon-math
+version: 0.3.0
 mode: teaching
-current_phase: godot_web_build
-dt_handoff: approved_by_user_scope
-selected_gameplay: A
-visual_direction: soft_low_poly_3d
+current_phase: prototype_review
+dt_handoff: reopened_after_scope_change
+selected_gameplay: B_moonlight_market
+visual_direction: moonlit_low_poly_3d
 platform: Godot 4 HTML5 / GitHub Pages
-audience: 小學生
-learning_goal: 能辨識儲蓄、目標規劃、分散投資與投資風險
+audience: 國小高年級學生
+learning_goal: 能理解並解決四則運算含多步驟文字題，並在解題過程中展現可觀察的策略與修正行為
+math_topic: 四則運算含多步驟文字題
+educational_profile: engagement_first
+educational_weights: L=0.35,E=0.30,M=0.15,A=0.20
+guessing_penalty: 0.15
+overload_penalty: 0.10
+integrity_hard_gates: G<60,C<70
+assessment_events:
+  - problem_reading
+  - operation_selection
+  - step_order
+  - hint_use
+  - error_type
+  - correction
+  - final_answer
+play_modes:
+  - short: 3–6 分鐘課堂快速活動
+  - full: 10–15 分鐘完整關卡
 constraints:
   - 兩個關卡
   - 每關至少一個互動單元，通過才能取得 KEY
-  - 每關顯示分數，結尾顯示進步成果
+  - 每關顯示分數與解題歷程，結尾顯示學習成果
   - 可部署成網頁版
   - 不使用未授權的 Little Nightmares 資產
 known_blockers:
   - Godot executable unavailable in current environment
   - ImageGen built-in tool unavailable in current environment; visual selection was made from the approved direction brief
-next_action: Import blender/little_dream_demon_lowpoly.glb into Godot and export Web when Godot 4.x is available
+next_action: 開啟 index.html 試玩月光市集短版與完整版，確認題目語句、難度與教師需要的歷程摘要

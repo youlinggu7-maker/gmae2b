@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#296CA3">
+<title>苗栗茶園物語：AI 智慧茶農大作戰</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;600;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--blue:#296CA3;--ink:#173149;--cream:#fffdf4;--mint:#20ad9b;--gold:#e4a92f;--red:#d9594c;--shadow:0 8px 24px #193c5530}
+*{box-sizing:border-box}
+body{margin:0;background:#dbe9ed;color:var(--ink);font-family:"Noto Sans TC","Microsoft JhengHei",sans-serif;font-size:17px;line-height:1.6}
+button,input,select,textarea{font:inherit}
+button{min-height:46px;border:0;border-radius:14px;padding:8px 18px;background:var(--blue);color:#fff;font-weight:800;cursor:pointer;touch-action:manipulation;box-shadow:0 4px 0 #18496c}
+button:hover{filter:brightness(1.06)}button:active{transform:translateY(3px);box-shadow:0 1px 0 #18496c}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.secondary{background:#e9eff3;color:var(--ink);box-shadow:0 4px 0 #bdcbd2}
+button.mint{background:var(--mint);box-shadow:0 4px 0 #128374}
+button.gold{background:var(--gold);box-shadow:0 4px 0 #ae7b16}
+button.ghost{background:transparent;color:var(--blue);box-shadow:none;border:2px solid #b7d3e2;min-height:34px;padding:2px 10px}
+.hidden{display:none!important}
+.topbar{position:sticky;top:0;z-index:4;display:flex;align-items:center;justify-content:space-between;gap:10px;background:#fffdf6;border-bottom:3px solid var(--blue);padding:8px 16px;box-shadow:var(--shadow)}
+.brand{font-weight:900;color:var(--blue);font-size:clamp(16px,2.4vw,23px);white-space:nowrap}
+.stats{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;align-items:center}
+.pill{background:#e7f4f5;border:2px solid #afd9d8;border-radius:99px;padding:2px 10px;font-weight:800;font-size:14px;white-space:nowrap}
+.pill.warn{background:#fff0e0;border-color:#f0c48a}
+#app{max-width:1240px;margin:0 auto;padding:14px}
+.stage{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);gap:14px;align-items:start}
+.scenebox,.panel,.card{background:var(--cream);border:3px solid #fff;border-radius:22px;box-shadow:var(--shadow)}
+.scenebox{padding:12px;position:sticky;top:66px}
+.scenehead{font-weight:900;color:var(--blue);margin:0 0 6px 4px}
+.scenesvg{width:100%;height:auto;display:block;border-radius:14px;background:#cfe9ec;user-select:none}
+.scenenote{margin:6px 4px 0}
+.panel{padding:16px 20px}
+.flow{list-style:none;display:flex;flex-wrap:wrap;gap:4px;padding:0;margin:0 0 8px}
+.flow li{font-size:12px;padding:2px 8px;border-radius:99px;background:#e8eef1;color:#6b7f8b}
+.flow li.done{background:#d2f1e6;color:#1d6b55}
+.flow li.now{background:var(--blue);color:#fff;font-weight:800}
+.steptitle{margin:4px 0 6px;color:var(--blue);font-size:21px}
+.prompt{font-weight:700;font-size:18px;margin:6px 0}
+.mission{background:#e3f0fb;border-radius:12px;padding:8px 12px;font-weight:700}
+.story p{margin:6px 0;padding:6px 10px;background:#f6f8f2;border-radius:10px}
+.sentence{display:block;width:100%;text-align:left;margin:6px 0;background:#f4f7f0;color:var(--ink);border:2px solid #dfe6da;box-shadow:none;font-weight:600}
+.sentence.sel{border-color:var(--blue);background:#e3f0fb}
+.sentence.ok{border-color:var(--mint);background:#d6f5e8}
+.sentence.bad{border-color:var(--red);background:#fde3df}
+.matchrow{display:grid;grid-template-columns:100px 1fr;gap:8px;align-items:center;padding:6px 0;border-bottom:1px dashed #d6dfe2}
+.token{font-weight:900;font-size:19px;color:var(--blue);text-align:center;background:#eaf3fb;border-radius:10px;padding:4px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{min-height:38px;padding:4px 11px;background:#eef3f5;color:var(--ink);box-shadow:0 2px 0 #c3d0d6;font-weight:600;font-size:15px;border-radius:12px}
+.chip.sel{background:var(--blue);color:#fff;box-shadow:0 2px 0 #18496c}
+.matchrow.bad .token{background:#fde3df;color:var(--red)}.matchrow.ok .token{background:#d6f5e8;color:#1d6b55}
+.answers{display:grid;gap:8px;margin:12px 0}
+.answers button{text-align:left;background:#edf5f8;color:var(--ink);border:2px solid #bbd4df;box-shadow:0 3px 0 #9fb9c5;font-weight:600}
+.answers button.sel{background:#d8ecfb;border-color:var(--blue)}
+.answers button.bad{background:#fde3df;border-color:var(--red)}
+.answers button.ok{background:#d6f5e8;border-color:var(--mint)}
+.eq{font-size:19px;font-weight:700;background:#f3f7f2;border-radius:12px;padding:8px 12px;line-height:2.4;margin:8px 0}
+input.num{width:84px;font-size:19px;padding:3px 6px;border:2px solid #b7d3e2;border-radius:8px;text-align:center}
+select.pick{font-size:18px;padding:3px 6px;border:2px solid #b7d3e2;border-radius:8px;background:#fff}
+input.num.ok,select.pick.ok{border-color:var(--mint);background:#e6fbf2}input.num.bad,select.pick.bad{border-color:var(--red);background:#fff0ee}
+textarea{width:100%;min-height:80px;border:2px solid #b7d3e2;border-radius:10px;padding:8px}
+.feedback{min-height:26px;font-weight:700;margin-top:10px}
+.hintbox{background:#fff4d6;border-left:5px solid var(--gold);padding:7px 12px;border-radius:8px;margin-top:8px}
+.btnrow{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.card{max-width:780px;margin:18px auto;padding:clamp(18px,4vw,34px);text-align:center}
+.card h1,.card h2{color:var(--blue);margin:6px 0 12px}.card h1{font-size:clamp(26px,5vw,42px)}
+.card .btnrow{justify-content:center}
+.avatar{font-size:clamp(56px,9vw,90px);line-height:1.1}
+.storybox{text-align:left;background:#f6f8f2;border-radius:12px;padding:10px 14px;margin:10px 0}
+.rule{background:#eef6ff;border:2px dashed #9cc3e6;border-radius:12px;padding:8px 12px;font-size:15px;margin:8px 0}
+.safety{background:#fff0e8;border-left:5px solid #e98a4f;padding:8px 12px;border-radius:8px;font-size:15px;margin:8px 0}
+.optcard{display:block;width:100%;text-align:left;background:#f4f7f0;color:var(--ink);border:2px solid #dfe6da;box-shadow:none;margin:6px 0;font-weight:700}
+.optcard.sel{border-color:var(--blue);background:#e3f0fb}
+.optcard small{display:block;font-weight:400;color:#516773;font-size:14px}
+.optgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px}
+table.ledger{width:100%;border-collapse:collapse;font-size:15px}
+.ledger td,.ledger th{border-bottom:1px solid #dde5e8;padding:3px 6px;text-align:right}
+.ledger td:first-child,.ledger th:first-child{text-align:left}
+.ledger tr.sec td{background:#eef3f5;font-weight:800;text-align:left;color:var(--blue)}
+.ledger tr.total td{font-weight:800}
+.neg{color:var(--red)}.pos{color:#1d7a55}
+.grid10{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;max-width:340px;margin:8px 0}
+.leaf{font-size:26px;min-height:58px;background:#eef3f5;box-shadow:0 2px 0 #c3d0d6;color:#173149;padding:2px;line-height:1.1}
+.leaf small{display:block;font-size:11px}
+.leaf.on{background:#bfeccf}
+.range{width:100%;accent-color:#269f8b;min-height:40px}
+.preview{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:6px;margin:8px 0}
+.preview div{background:#f0f6f3;border-radius:10px;padding:6px 10px;font-size:15px}
+.preview b{font-size:19px;color:var(--blue)}
+.modal{position:fixed;inset:0;background:#0d2233a8;z-index:10;display:flex;align-items:center;justify-content:center;padding:14px}
+.modal .box{background:#fff;border-radius:20px;max-width:580px;width:100%;padding:20px;max-height:92vh;overflow:auto}
+.toast{position:fixed;z-index:12;top:70px;left:50%;transform:translateX(-50%);padding:10px 20px;background:#173149;color:#fff;border-radius:14px;box-shadow:var(--shadow);text-align:center;max-width:90vw}
+.charts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
+.chart{background:#fff;border-radius:10px;width:100%;height:auto}
+.yeartable{overflow:auto;max-height:280px;border-radius:10px;border:1px solid #dde5e8}
+.yeartable table{border-collapse:collapse;font-size:13px;width:100%}
+.yeartable th,.yeartable td{padding:3px 5px;border-bottom:1px solid #e3e9ec;text-align:right;white-space:nowrap}
+.yeartable th{background:#eef3f5;position:sticky;top:0}
+.yeartable tr{cursor:pointer}.yeartable tr:hover td{background:#f3f9ff}
+.badge{display:inline-block;background:#fff0c5;padding:5px 11px;border-radius:99px;font-weight:800;margin:4px}
+.title-card{background:#fff8e1;border:2px solid #f2d27a;border-radius:14px;padding:8px 12px;margin:6px 0;text-align:left}
+.surveyrow{display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px;text-align:left;padding:8px 0;border-bottom:1px solid #dce4e5}
+.likert{display:flex;gap:4px}.likert button{min-width:42px;width:42px;padding:4px;min-height:42px;background:#eaf0f4;color:#294356;box-shadow:0 3px 0 #bdcbd2}
+.likert button.sel{background:var(--blue);color:#fff}
+.small{font-size:14px;color:#496171}
+.progress{height:12px;background:#d8e4e8;border-radius:99px;overflow:hidden;margin:8px 0 14px}.progress>i{display:block;height:100%;background:linear-gradient(90deg,#35E9D1,#62b6e8)}
+label input[type=text],label input:not([type]){padding:9px;border:2px solid #b7d3e2;border-radius:10px}
+@keyframes rain{from{transform:translateY(-40px)}to{transform:translateY(40px)}}.rain line{animation:rain .7s linear infinite}
+@keyframes mist{0%,100%{opacity:.3}50%{opacity:.8}}.mistp{animation:mist 2.4s ease-in-out infinite}
+@keyframes spin{to{transform:rotate(360deg)}}.fan{transform-box:fill-box;transform-origin:center;animation:spin 1s linear infinite}
+@media(max-width:880px){.stage{grid-template-columns:1fr}.scenebox{position:static}.charts{grid-template-columns:1fr}.matchrow{grid-template-columns:1fr}.surveyrow{grid-template-columns:1fr}.likert button{flex:1;width:auto}.brand{font-size:15px}}
+</style>
+</head>
+<body>
+<header class="topbar"><div class="brand">🍵 苗栗茶園物語</div><div class="stats"><span id="hud" class="stats"></span><button id="soundBtn" class="ghost" aria-label="切換音效">🔊</button></div></header>
+<main id="app"></main>
+<div id="modal" class="modal hidden" role="dialog" aria-modal="true"></div>
+<div id="toast" class="toast hidden" role="status"></div>
+<script>
+/* =====================================================================
+   苗栗茶園物語：AI 智慧茶農大作戰（七關版）
+   老師／開發者可調整的數值都集中在 CONFIG。所有數字都是「遊戲模型參數」，
+   不代表真實農業或市場數據，正式使用前請試算與試玩。
+   ===================================================================== */
+const CONFIG={
+  startCash:800,            // 開局資金（元）
+  winCash:15000,            // 勝利條件：第 10 年結算後現金至少多少（且借款已還清）
+  droughtYears:[1,4,7,9],   // 乾旱年
+  rainNormal:60, rainDrought:35,   // 每年雨量帶給水塔的水（單位水）
+  mistWater:6,              // 每塊微霧田用掉的水
+  grassKeep:2,              // 每塊草生田幫水塔多保住的水
+  yieldMist:9, yieldMistShort:5,   // 微霧田產量（台斤／塊）：水足／水塔不足
+  yieldGrass:6, yieldGrassDrought:5, // 草生田產量（台斤／塊）：一般／乾旱
+  newFieldYield:6, newFieldFrom:3, // 第二關新茶田：從第 3 年起每年多收幾台斤
+  heatYear:3, heatYield:70,        // 第三關高溫年與當年採收量（依情境設定）
+  sellNormal:0.9, sellHeat:0.8, sellHeatAdjusted:0.95, heatAdjustCost:300,
+  basePrice:60,             // 第 1–5 年自動銷售的單價
+  priceBoard:[{price:40,demand:80},{price:60,demand:55},{price:80,demand:35}],
+  promos:[{id:"none",name:"不宣傳",cost:0,add:0},{id:"taste",name:"社區試飲",cost:300,add:15},{id:"digital",name:"數位宣傳",cost:400,add:20},{id:"tour",name:"茶園導覽",cost:500,add:25}],
+  opBase:1800, opPerMist:50, // 年度營運費＝基本費＋每塊微霧田電費
+  storagePer:5,             // 年底每台斤庫存的倉儲費
+  shelfYears:2,             // 茶葉可在採收當年與下一年販售
+  coldCost:1500,            // 冷藏倉庫：保存期限多 1 年、倉儲費減半
+  loanAmount:2000, loanRepay:2200, // 借款方案 B
+  order:{qty:24,price:60},  // 第四關社區禮盒訂單
+  pack:{small:{name:"小盒",per:2,cost:15},big:{name:"大盒",per:4,cost:24}},
+  newFieldOptions:[{id:"cover",name:"草生覆蓋",cost:300},{id:"assess",name:"先請專業人員評估坡地，再草生覆蓋",cost:500},{id:"wait",name:"暫緩開墾",cost:0}]
+};
+const C=CONFIG;
+// 後台網址貼在此處（Apps Script 網頁應用程式 /exec 網址）。空字串時只提供 CSV 下載。
+const APPS_SCRIPT_URL="";
+const MAX_TRIES=3;
+const FLOW=["閱讀情境","找出關係句","確認數量對象","判讀變化","用圖或算式表示","做茶園決策","查看結果並反思"];
+
+/* ---------------- 前測／後測（四種概念 × 四項閱讀能力） ---------------- */
+const CONCEPTS={sum:"和不變",diff:"差不變",prod:"積不變",quot:"商不變"};
+const ABILITIES={rel:"辨認關係句",obj:"辨識對象",judge:"判讀關係",rep:"轉換表示"};
+const sentencesOf=s=>s.split("。").filter(x=>x.trim()).map(x=>x+"。");
+function makeTest(groups){const out=[];groups.forEach(g=>g.items.forEach(it=>out.push({concept:g.concept,ability:it.ability,story:g.story,q:it.q,a:it.a==="S"?sentencesOf(g.story):it.a,c:it.c})));return out}
+const PRETEST=makeTest([
+ {concept:"sum",story:"園遊會有甲、乙兩個攤位，共有 14 個氣球。甲攤有 6 個，乙攤有 8 個。小明把乙攤的 2 個氣球拿到甲攤。",items:[
+  {ability:"rel",q:"哪一句說明了氣球數量的變化？",a:"S",c:2},
+  {ability:"obj",q:"題目中的「2」指的是什麼？",a:["甲攤原有的氣球數","被移動的氣球數","乙攤最後的氣球數"],c:1},
+  {ability:"judge",q:"移動後，兩個攤位合計的氣球數會怎樣？",a:["變多","變少","不變"],c:2},
+  {ability:"rep",q:"哪個算式能表示移動後的總數？",a:["(6＋2)＋(8＋2)","(6＋2)＋(8－2)","(6－2)＋(8－2)"],c:1}]},
+ {concept:"diff",story:"哥哥有 45 張貼紙，弟弟有 25 張貼紙。媽媽給哥哥和弟弟各 6 張貼紙。他們想比較兩人的貼紙相差多少。",items:[
+  {ability:"rel",q:"哪一句說明了兩人貼紙的變化？",a:"S",c:1},
+  {ability:"obj",q:"題目要比較的是哪兩個量？",a:["哥哥的貼紙和媽媽給的貼紙","哥哥和弟弟的貼紙數","弟弟的貼紙和媽媽給的貼紙"],c:1},
+  {ability:"judge",q:"拿到貼紙後，兩人貼紙數的差會怎樣？",a:["變大","維持 20 張","變小"],c:1},
+  {ability:"rep",q:"哪一組算式能表示前後的差？",a:["45－25 和 (45＋6)－25","45＋25 和 51＋31","45－25 和 (45＋6)－(25＋6)"],c:2}]},
+ {concept:"prod",story:"園遊會原本用 6 個盤子裝餅乾，每盤 4 片。改用大盤子後，每盤裝 8 片，盤數變成 3 個。老師想知道餅乾總數有沒有改變。",items:[
+  {ability:"rel",q:"哪一句說明了每盤片數和盤數的改變？",a:"S",c:1},
+  {ability:"obj",q:"題目中的「3」指的是什麼？",a:["大盤子的盤數","每盤的餅乾片數","餅乾總片數"],c:0},
+  {ability:"judge",q:"改用大盤子後，餅乾總數會怎樣？",a:["變多","相同","變少"],c:1},
+  {ability:"rep",q:"哪一組算式能表示前後的總數？",a:["4×6 和 8×6","4＋6 和 8＋3","4×6 和 8×3"],c:2}]},
+ {concept:"quot",story:"第一次把 24 顆糖平均分給 4 人。第二次糖果數和人數都變成 3 倍，把 72 顆糖平均分給 12 人。大家想知道每人分到的糖果有沒有一樣多。",items:[
+  {ability:"rel",q:"哪一句說明了糖果數和人數的變化？",a:"S",c:1},
+  {ability:"obj",q:"題目中的「12」指的是什麼？",a:["每人分到的糖果數","第二次分糖的人數","第二次的糖果總數"],c:1},
+  {ability:"judge",q:"兩次每人分到的糖果數會怎樣？",a:["第二次比較多","第二次比較少","相同"],c:2},
+  {ability:"rep",q:"哪一組算式能表示兩次每人的糖果數？",a:["24÷4 和 72÷12","24×4 和 72×12","72÷4 和 24÷12"],c:0}]}]);
+const POSTTEST=makeTest([
+ {concept:"sum",story:"社區有甲、乙兩處儲水站，共有 12 桶水。甲站有 5 桶，乙站有 7 桶。管理員把甲站的 3 桶水搬到乙站。",items:[
+  {ability:"rel",q:"哪一句說明了水桶數量的變化？",a:"S",c:2},
+  {ability:"obj",q:"題目中的「3」指的是什麼？",a:["甲站原有的桶數","搬動的桶數","乙站搬完後的桶數"],c:1},
+  {ability:"judge",q:"搬完後，兩站合計的桶數會怎樣？",a:["不變","變多","變少"],c:0},
+  {ability:"rep",q:"哪個算式能表示搬完後的總桶數？",a:["(5＋3)＋(7＋3)","(5－3)＋(7－3)","(5－3)＋(7＋3)"],c:2}]},
+ {concept:"diff",story:"A 水槽有 50 公升水，B 水槽有 30 公升水。下雨後，兩個水槽都增加了 8 公升。社區想比較兩槽水量相差多少。",items:[
+  {ability:"rel",q:"哪一句說明了兩個水槽的變化？",a:"S",c:1},
+  {ability:"obj",q:"題目要比較的是哪兩個量？",a:["A 水槽和 B 水槽的水量","A 水槽的水量和雨量","B 水槽的水量和雨量"],c:0},
+  {ability:"judge",q:"雨後兩槽水量的差會怎樣？",a:["變大","變小","維持 20 公升"],c:2},
+  {ability:"rep",q:"哪一組算式能表示雨前與雨後的差？",a:["50－30 和 (50＋8)－30","50－30 和 (50＋8)－(30＋8)","50＋30 和 58＋38"],c:1}]},
+ {concept:"prod",story:"社區原本用 8 個水桶運水，每桶裝 5 公升。改用大水桶後，每桶裝 10 公升，桶數變成 4 個。社區想知道運水總量有沒有改變。",items:[
+  {ability:"rel",q:"哪一句說明了每桶水量和桶數的改變？",a:"S",c:1},
+  {ability:"obj",q:"題目中的「4」指的是什麼？",a:["每桶的公升數","運水總公升數","大水桶的桶數"],c:2},
+  {ability:"judge",q:"改用大水桶後，運水總量會怎樣？",a:["相同","變多","變少"],c:0},
+  {ability:"rep",q:"哪一組算式能表示前後的運水總量？",a:["5×8 和 10×8","5×8 和 10×4","5＋8 和 10＋4"],c:1}]},
+ {concept:"quot",story:"第一次把 30 公升的水平均分給 5 戶。第二次總水量和戶數都變成 2 倍，把 60 公升平均分給 10 戶。社區想知道每戶分到的水量有沒有改變。",items:[
+  {ability:"rel",q:"哪一句說明了總水量和戶數的變化？",a:"S",c:1},
+  {ability:"obj",q:"題目中的「10」指的是什麼？",a:["第二次分水的戶數","每戶分到的公升數","第二次的總水量"],c:0},
+  {ability:"judge",q:"兩次每戶分到的水量會怎樣？",a:["第二次比較多","相同","第二次比較少"],c:1},
+  {ability:"rep",q:"哪一組算式能表示兩次每戶的水量？",a:["30×5 和 60×10","60÷5 和 30÷10","30÷5 和 60÷10"],c:2}]}]);
+const SURVEY=["我能說出這個單元重要名詞的名稱。","我能用自己的話解釋這個單元的概念。","我能運用所學解決新的問題情境。","我能比較這個單元中不同概念的異同。","這個單元的學習活動能吸引我的注意力。","學習這個單元時，我會想知道接下來會學到什麼。","我覺得這個單元的內容和我的生活有關。","學會這個單元對我很有用。","我有信心能學會這個單元的內容。","只要努力，我就能完成這個單元的任務。","完成這個單元的學習讓我覺得很有成就感。","我喜歡這樣的學習方式。"];
+
+/* ---------------- 共用工具 ---------------- */
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const app=$("#app"), now=()=>Date.now();
+const sum=o=>Object.values(o||{}).reduce((a,b)=>a+b,0);
+function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+let S=null,audioOn=true,actx=null;
+function sound(k){if(!audioOn)return;try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();const seq={ok:[660,880],no:[230],tap:[520],info:[440],win:[523,659,784,1046]}[k]||[440];seq.forEach((f,i)=>{const o=actx.createOscillator(),g=actx.createGain();o.connect(g);g.connect(actx.destination);o.frequency.value=f;const t=actx.currentTime+i*.12;g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+.22);o.start(t);o.stop(t+.23)})}catch(e){}}
+let toastTimer=null;function toast(s){const t=$("#toast");t.textContent=s;t.classList.remove("hidden");clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.add("hidden"),2300)}
+function card(html){app.innerHTML=`<article class="card">${html}</article>`;window.scrollTo(0,0)}
+function progress(label,n,total){return `<div class="small">${label} ${n}／${total}</div><div class="progress"><i style="width:${Math.round(n/total*100)}%"></i></div>`}
+function modal(html,buttons){const m=$("#modal");m.innerHTML=`<div class="box">${html}<div class="btnrow">${buttons.map((b,i)=>`<button class="${b.cls||""}" data-mb="${i}">${b.t}</button>`).join("")}</div></div>`;m.classList.remove("hidden");m.querySelectorAll("[data-mb]").forEach(el=>el.onclick=()=>{const b=buttons[+el.dataset.mb];if(!b.keep)m.classList.add("hidden");b.fn&&b.fn()})}
+const isDrought=y=>C.droughtYears.includes(y);
+const stockTotal=()=>S?S.farm.stock.reduce((a,s)=>a+s.qty,0):0;
+function hud(){const f=S&&S.farm;if(!f||!f.year){$("#hud").innerHTML="";return}
+  const items=[`📅 第 ${f.year} 年`,`💰 ${f.cash} 元`,`💧 水塔 ${f.tank==null?"—":f.tank}`,`📦 庫存 ${stockTotal()} 台斤`];
+  $("#hud").innerHTML=items.map(t=>`<span class="pill">${t}</span>`).join("")+(f.loan.outstanding?`<span class="pill warn">🏦 待還 ${f.loan.outstanding}</span>`:"")+(f.over?`<span class="pill warn">經營已結束</span>`:"")}
+
+/* ---------------- 學習證據紀錄 ---------------- */
+function makeTracker(level,flowIdx,item){return{level,step:FLOW[flowIdx],item,t0:now(),attempts:0,hints:0,history:[],first:null,mis:"",
+  hint(){this.hints++;S.hintsTotal++},
+  attempt(ans,ok,mis){this.attempts++;this.history.push(ans);if(this.first===null)this.first=ok;if(!ok&&mis&&!this.mis)this.mis=mis},
+  close(solved,extra={}){S.evidence.push({phase:"game",level:this.level,step:this.step,item:this.item,first_correct:!!this.first,solved,attempts:this.attempts,hints:this.hints,time_sec:+((now()-this.t0)/1000).toFixed(1),answers:this.history.join(" | "),misconception:this.mis,reason:"",...extra})}}}
+function logDecision(level,item,answer,reason,t0){S.evidence.push({phase:"game",level,step:FLOW[5],item,first_correct:"",solved:true,attempts:1,hints:0,time_sec:t0?+((now()-t0)/1000).toFixed(1):"",answers:answer,misconception:"",reason:reason||""});if(S.cur)S.cur.decisions.push(`${item}：${answer}${reason?`（理由：${reason}）`:""}`)}
+
+/* ---------------- 版面 ---------------- */
+function flowBar(i){return `<ol class="flow">${FLOW.map((f,j)=>`<li class="${j<i?"done":j===i?"now":""}">${j+1}.${f}</li>`).join("")}</ol>`}
+function stage(L,flowIdx,html){S.levelId=L.id;app.innerHTML=`<div class="stage"><section class="scenebox"><div class="scenehead">第 ${L.id} 關｜${esc(L.title)} <span class="small">（${L.yearLabel||"第 "+L.year+" 年"}）</span></div><div id="scene">${L.scene(L.st)}</div><div id="sceneNote" class="small scenenote">${L.note||""}</div></section><section class="panel">${flowBar(flowIdx)}<div id="panel">${html}</div></section></div>`;window.scrollTo(0,0)}
+function setScene(svg){const el=$("#scene");if(el)el.innerHTML=svg}
+function stepShell(L,st,inner){stage(L,st.flow,`<h3 class="steptitle">${FLOW[st.flow]}</h3><p class="prompt">${st.prompt}</p>${inner}<div id="fb" class="feedback" aria-live="polite"></div><div id="hintArea"></div><div class="btnrow" id="actions"><button class="secondary" id="hintBtn">💡 問問 AI 茶農助手</button><button id="checkBtn">確認</button></div>`)}
+function bindHints(tr,hints){const btn=$("#hintBtn");if(!btn)return;if(!hints||!hints.length){btn.remove();return}btn.onclick=()=>{const h=hints[tr.hints];if(h===undefined)return;tr.hint();$("#hintArea").insertAdjacentHTML("beforeend",`<div class="hintbox">🤖 AI 茶農助手：${h}</div>`);if(tr.hints>=hints.length)btn.disabled=true}}
+function finishStep(tr,solved,msg,next,extra){tr.close(solved,extra);$("#fb").innerHTML=msg;$("#actions").innerHTML=`<button id="nextBtn">下一步 ➜</button>`;$("#nextBtn").onclick=next;sound(solved?"ok":"info")}
+function retry(msg){$("#fb").innerHTML=`🔍 ${msg}`;sound("no")}
+
+/* ---------------- 各種步驟 ---------------- */
+const RENDER={};
+RENDER.read=(L,st,next)=>{stage(L,0,`<h3 class="steptitle">📖 ${FLOW[0]}</h3><div class="mission">🎯 ${L.mission}</div><div class="story">${L.story.map(s=>`<p>${esc(s)}</p>`).join("")}</div><p class="small">先把故事讀完。下一步要找出最重要的「關係句」：誰和誰有關、各自怎麼變、題目問什麼。</p><div class="btnrow"><button id="nextBtn">我讀完了 ➜</button></div>`);const t0=now();$("#nextBtn").onclick=()=>{S.evidence.push({phase:"game",level:L.id,step:FLOW[0],item:`L${L.id}-閱讀情境`,first_correct:"",solved:true,attempts:0,hints:0,time_sec:+((now()-t0)/1000).toFixed(1),answers:"",misconception:"",reason:""});next()}};
+RENDER.sentences=(L,st,next)=>{const multi=st.correct.length>1,sel=new Set();
+  stepShell(L,st,`<div>${L.story.map((s,i)=>`<button class="sentence" data-s="${i}">${esc(s)}</button>`).join("")}</div>${multi?`<p class="small">（這一題要選 ${st.correct.length} 句）</p>`:""}`);
+  const tr=makeTracker(L.id,st.flow,st.item);bindHints(tr,st.hints);
+  $$(".sentence").forEach(b=>b.onclick=()=>{const i=+b.dataset.s;if(!multi){sel.clear();$$(".sentence").forEach(x=>x.classList.remove("sel"))}sel.has(i)?sel.delete(i):sel.add(i);b.classList.toggle("sel",sel.has(i));$$(".sentence").forEach(x=>x.classList.remove("bad"));sound("tap")});
+  $("#checkBtn").onclick=()=>{if(!sel.size){toast("先點選句子喔！");return}const pick=[...sel].sort((a,b)=>a-b),ok=pick.length===st.correct.length&&pick.every(i=>st.correct.includes(i)),wrong=pick.find(i=>!st.correct.includes(i));
+    tr.attempt(pick.map(i=>"第"+(i+1)+"句").join("+"),ok,ok?"":(wrong!==undefined?(st.mis&&st.mis[wrong])||"RELATION-MISS":"RELATION-PARTIAL"));
+    const markOk=()=>st.correct.forEach(i=>$(`[data-s="${i}"]`).classList.add("ok"));
+    if(ok){markOk();finishStep(tr,true,`✅ ${st.success}`,next)}
+    else if(tr.attempts>=MAX_TRIES){markOk();finishStep(tr,false,`💡 我們一起看：${st.success}`,next)}
+    else{pick.filter(i=>!st.correct.includes(i)).forEach(i=>$(`[data-s="${i}"]`).classList.add("bad"));retry(wrong!==undefined?((st.feedback&&st.feedback[wrong])||"這一句有說到數量怎麼改變嗎？再找找看。"):"方向對了！還少了一句，再找找看。")}}};
+RENDER.match=(L,st,next)=>{const picks={};
+  stepShell(L,st,`${st.context?`<div class="storybox">${st.context}</div>`:""}<div>${st.tokens.map((t,i)=>`<div class="matchrow" data-r="${i}"><span class="token">${esc(t.label)}</span><div class="chips">${st.options.map((o,j)=>`<button class="chip" data-r="${i}" data-o="${j}">${esc(o)}</button>`).join("")}</div></div>`).join("")}</div>`);
+  const tr=makeTracker(L.id,st.flow,st.item);bindHints(tr,st.hints);
+  $$(".chip[data-o]").forEach(b=>b.onclick=()=>{const r=+b.dataset.r;picks[r]=+b.dataset.o;$$(`.chip[data-r="${r}"]`).forEach(x=>x.classList.toggle("sel",x===b));$(`.matchrow[data-r="${r}"]`).classList.remove("bad");sound("tap")});
+  $("#checkBtn").onclick=()=>{if(Object.keys(picks).length<st.tokens.length){toast("每個數量都要配對喔！");return}
+    const wrong=st.tokens.map((t,i)=>st.options[picks[i]]===t.answer?-1:i).filter(i=>i>=0),ok=!wrong.length;
+    tr.attempt(st.tokens.map((t,i)=>`${t.label}→${st.options[picks[i]]}`).join("；"),ok,ok?"":(st.tokens[wrong[0]].mis||"OBJECT-CONFUSE"));
+    $$(".matchrow").forEach((r,i)=>{r.classList.toggle("bad",wrong.includes(i));r.classList.toggle("ok",!wrong.includes(i))});
+    if(ok)finishStep(tr,true,`✅ ${st.success}`,next);
+    else if(tr.attempts>=MAX_TRIES){finishStep(tr,false,`💡 我們一起看：${st.tokens.map(t=>`<br>「${esc(t.label)}」是${esc(t.answer)}`).join("")}`,next)}
+    else retry(st.tokens[wrong[0]].fb||`「${esc(st.tokens[wrong[0]].label)}」是在說哪一個對象？回到故事找找它旁邊的字。`)}};
+RENDER.choice=(L,st,next)=>{let pick=null;const opts=typeof st.options==="function"?st.options():st.options;
+  stepShell(L,st,`${st.context?`<div class="storybox">${st.context}</div>`:""}<div class="answers">${opts.map((o,i)=>`<button data-o="${i}">${esc(o.t)}</button>`).join("")}</div>`);
+  const tr=makeTracker(L.id,st.flow,st.item);bindHints(tr,st.hints);
+  $$(".answers [data-o]").forEach(b=>b.onclick=()=>{pick=+b.dataset.o;$$(".answers [data-o]").forEach(x=>{x.classList.toggle("sel",x===b);x.classList.remove("bad")});sound("tap")});
+  $("#checkBtn").onclick=()=>{if(pick===null){toast("先選一個答案喔！");return}const ok=pick===st.correct;tr.attempt(opts[pick].t,ok,ok?"":opts[pick].mis||"");
+    if(ok){$(`.answers [data-o="${pick}"]`).classList.add("ok");finishStep(tr,true,`✅ ${st.success}`,next)}
+    else if(tr.attempts>=MAX_TRIES){$(`.answers [data-o="${st.correct}"]`).classList.add("ok");finishStep(tr,false,`💡 我們一起看：答案是「${esc(opts[st.correct].t)}」。${st.success}`,next)}
+    else{$(`.answers [data-o="${pick}"]`).classList.add("bad");retry(opts[pick].fb||"再想一想，回到故事找證據。")}}};
+// 填空：模板中 [[key]] 為數字格、[[key:甲|乙]] 為下拉選單
+RENDER.fill=(L,st,next)=>{const html=st.template.replace(/\[\[(\w+)(?::([^\]]+))?\]\]/g,(m,k,o)=>o?`<select class="pick" data-k="${k}"><option value="">選擇</option>${o.split("|").map(x=>`<option>${x}</option>`).join("")}</select>`:`<input class="num" data-k="${k}" inputmode="decimal" autocomplete="off" aria-label="空格 ${k}">`);
+  stepShell(L,st,`${st.visual||""}<div class="eq">${html}</div>`);
+  const tr=makeTracker(L.id,st.flow,st.item);bindHints(tr,st.hints);if(st.onShow)st.onShow(L);
+  $("#checkBtn").onclick=()=>{const v={},els={};$$("[data-k]").forEach(el=>{els[el.dataset.k]=el;v[el.dataset.k]=el.tagName==="SELECT"?el.value:(el.value.trim()===""?NaN:+el.value.trim())});
+    if(Object.values(v).some(x=>x===""||Number.isNaN(x))){toast("每個空格都要填喔！");return}
+    const wrong=Object.keys(st.answers).filter(k=>v[k]!==st.answers[k]),ok=!wrong.length;
+    const fb=ok?null:(st.check?st.check(v,wrong):null)||{};
+    tr.attempt(Object.keys(v).map(k=>`${k}=${v[k]}`).join(","),ok,ok?"":fb.mis||"REPRESENT-ERROR");
+    Object.entries(els).forEach(([k,el])=>{el.classList.toggle("bad",wrong.includes(k));el.classList.toggle("ok",!wrong.includes(k))});
+    if(ok){if(st.onSolved)st.onSolved(L);finishStep(tr,true,`✅ ${st.success}`,next)}
+    else if(tr.attempts>=MAX_TRIES){Object.entries(st.answers).forEach(([k,a])=>{els[k].value=a;els[k].classList.remove("bad");els[k].classList.add("ok")});if(st.onSolved)st.onSolved(L);finishStep(tr,false,`💡 我們一起看：正確的數字已經填上。${st.success}`,next)}
+    else retry(fb.msg||"有些格子還不對（紅框），檢查每個數字代表的對象。")}};
+RENDER.custom=(L,st,next)=>st.render(L,st,next);
+const runStep=(L,st)=>new Promise(r=>RENDER[st.kind](L,st,r));
+
+/* ---------------- 茶園經濟模型 ---------------- */
+function newFarm(){return{year:0,cash:C.startCash,M:4,G:6,tank:null,stock:[],years:[],loan:{used:false,outstanding:0,dueYear:null,year:null},newField:"none",heatAdjusted:false,cold:false,over:false,overReason:""}}
+function projectYear(M,G,y){const f=S.farm,rain=isDrought(y)?C.rainDrought:C.rainNormal,tank=rain+C.grassKeep*G-C.mistWater*M,short=tank<0;
+  let q=M*(short?C.yieldMistShort:C.yieldMist)+G*(isDrought(y)?C.yieldGrassDrought:C.yieldGrass)+((f.newField==="cover"||f.newField==="assess")&&y>=C.newFieldFrom?C.newFieldYield:0);
+  if(y===C.heatYear)q=C.heatYield;return{rain,tank,short,yield:q}}
+function addCost(label,amt,cat){if(!S.cur)return;if(cat==="loan")S.cur.loanRepaid+=amt;else S.cur.costs[label]=(S.cur.costs[label]||0)+amt}
+function pay(amount,label,opt={}){const{mandatory=false,cat="cost",breakdown=null}=opt;return new Promise(resolve=>{const f=S.farm;
+  const commit=()=>{f.cash-=amount;if(breakdown)breakdown.forEach(([l,a])=>{if(a)addCost(l,a,cat)});else addCost(label,amount,cat);hud();resolve(true)};
+  if(amount<=0){resolve(true);return}
+  if(f.cash>=amount){commit();return}
+  if(!f.loan.used){showLoan(amount,label,mandatory,commit,()=>resolve(false));return}
+  modal(`<h3>💸 資金不足</h3><p>「${esc(label)}」需要 <b>${amount}</b> 元，目前現金 <b>${f.cash}</b> 元。借款機會已經用過了，${mandatory?"無法支付這筆必要費用。":"這次不能購買。"}</p>`,[{t:"知道了",fn:()=>resolve(false)}])})}
+function showLoan(amount,label,mandatory,commit,fail){const f=S.farm,t0=now();
+  const html=`<h3>🏦 資金不足：要借款嗎？</h3><p>「${esc(label)}」需要 <b>${amount}</b> 元，目前現金 <b>${f.cash}</b> 元，還差 <b>${amount-f.cash}</b> 元。</p><div class="rule"><b>借款規則（遊戲設定，不等同真實貸款條件）</b><br>・每局只有 1 次借款機會。<br>・借入 ${C.loanAmount} 元，<b>下一年初</b>要償還 ${C.loanRepay} 元。<br>・第 10 年借的錢，必須在最後結算時還清，才符合勝利條件。<br>・借款後仍不夠支付，就不能購買。</div><div id="loanLedger" class="hidden">${ledgerHTML(S.cur,true)}</div>`;
+  modal(html,[{t:"📒 查看帳本",cls:"secondary",keep:true,fn:()=>$("#loanLedger").classList.toggle("hidden")},
+   {t:`借款 ${C.loanAmount} 元`,cls:"gold",fn:()=>{f.loan.used=true;f.loan.year=f.year;f.loan.outstanding=C.loanRepay;f.loan.dueYear=f.year+1;f.cash+=C.loanAmount;if(S.cur)S.cur.loanIn+=C.loanAmount;logDecision(S.levelId,"借款決策",`借款（用途：${label}）`,"",t0);hud();
+     if(f.cash>=amount)commit();else modal(`<p>借款後現金 ${f.cash} 元，仍不足 ${amount} 元，${mandatory?"無法支付必要費用。":"不能購買。"}</p>`,[{t:"知道了",fn:fail}])}},
+   {t:mandatory?"不借款（本次經營結束）":"放棄購買",cls:"secondary",fn:()=>{logDecision(S.levelId,"借款決策",mandatory?"不借款（必要費用）":`放棄購買：${label}`,"",t0);fail()}}])}
+async function beginYear(y){const f=S.farm;f.year=y;S.cur={year:y,drought:isDrought(y),costs:{},revenue:{},M:f.M,G:f.G,rain:null,tank:null,short:false,yield:0,ratio:null,sellable:0,price:null,demand:null,promo:"",sold:0,orderSold:0,expired:0,loanIn:0,loanRepaid:0,cash:null,stockEnd:null,decisions:[]};hud();
+  if(f.over)return;
+  if(f.loan.outstanding&&f.loan.dueYear===y){const amt=f.loan.outstanding,ok=await pay(amt,"年初償還借款",{mandatory:true,cat:"loan"});if(ok){f.loan.outstanding=0;toast(`年初已償還借款 ${amt} 元`)}else gameOver(`第 ${y} 年初無法償還借款 ${amt} 元。`)}}
+function harvestYear(y){const f=S.farm,R=S.cur,p=projectYear(f.M,f.G,y);Object.assign(R,{M:f.M,G:f.G,rain:p.rain,tank:p.tank,short:p.short,yield:p.yield});
+  R.ratio=y===C.heatYear?(f.heatAdjusted?C.sellHeatAdjusted:C.sellHeat):C.sellNormal;R.sellable=Math.floor(p.yield*R.ratio+1e-9);f.stock.push({year:y,qty:R.sellable});f.tank=p.tank;hud();return R}
+function takeStock(q){let need=q,got=0;S.farm.stock.sort((a,b)=>a.year-b.year);for(const s of S.farm.stock){const t=Math.min(s.qty,need);s.qty-=t;need-=t;got+=t;if(!need)break}S.farm.stock=S.farm.stock.filter(s=>s.qty>0);return got}
+function sell(price,demand,promoName){const f=S.farm,R=S.cur,avail=stockTotal(),sold=takeStock(Math.min(demand,avail));Object.assign(R,{price,demand,promo:promoName,sold,availAtSale:avail});R.revenue["市集銷售"]=(R.revenue["市集銷售"]||0)+sold*price;f.cash+=sold*price;hud();return sold}
+function shelf(){return C.shelfYears+(S.farm.cold?1:0)}
+async function endOfYear(y,extra={}){const f=S.farm,R=S.cur;if(f.over)return;
+  let expired=0;f.stock=f.stock.filter(s=>{if(y-s.year+1>=shelf()){expired+=s.qty;return false}return true});R.expired=expired;
+  const storage=Math.round(stockTotal()*C.storagePer*(f.cold?.5:1)),op=C.opBase+C.opPerMist*f.M,items=[["年度營運費",op],["倉儲費",storage],["包裝費",extra.pack||0]],total=items.reduce((a,b)=>a+b[1],0);
+  const ok=await pay(total,"年度必要費用（營運費、倉儲費等）",{mandatory:true,breakdown:items});
+  if(!ok){gameOver(`第 ${y} 年底無法支付必要費用 ${total} 元，且沒有可用借款。`);return}
+  if(y===10&&f.loan.outstanding){const ok2=await pay(f.loan.outstanding,"最後結算：償還借款",{mandatory:true,cat:"loan"});if(ok2)f.loan.outstanding=0;else R.loanUnpaid=true}
+  R.cash=f.cash;R.stockEnd=stockTotal();if(!f.years.includes(R))f.years.push(R);hud()}
+function gameOver(reason){const f=S.farm,R=S.cur;f.over=true;f.overReason=reason;if(R){R.cash=f.cash;R.stockEnd=stockTotal();R.over=true;if(!f.years.includes(R))f.years.push(R)}hud();modal(`<h3>⛔ 本次經營結束</h3><p>${esc(reason)}</p><p class="small">接下來的關卡仍可繼續練習數學任務，最後會一起回顧原因。</p>`,[{t:"知道了"}])}
+async function autoYear(y,ex={}){const f=S.farm,R=S.cur;if(f.over)return;harvestYear(y);
+  if(ex.order){const q=takeStock(Math.min(C.order.qty,stockTotal()));R.orderSold=q;R.revenue["社區禮盒訂單"]=q*C.order.price;f.cash+=q*C.order.price}
+  const b=C.priceBoard.find(p=>p.price===C.basePrice)||C.priceBoard[1];const sold=sell(b.price,b.demand,"不宣傳");
+  let pack=0;if(ex.pack){const P=C.pack[ex.pack];pack=Math.ceil(sold/P.per)*P.cost;R.pack=P.name}
+  await endOfYear(y,{pack})}
+function ledgerHTML(R,partial){if(!R)return"<p>尚無帳本資料。</p>";const revT=sum(R.revenue),costT=sum(R.costs),profit=revT-costT;
+  const row=(a,b,cls="")=>`<tr class="${cls}"><td>${a}</td><td>${b}</td></tr>`;let h=`<table class="ledger"><tr class="sec"><td colspan="2">🍃 茶葉（台斤）</td></tr>`;
+  if(R.yield)h+=row("採收量",`${R.yield} 台斤`)+row("可售比例",`${Math.round(R.ratio*100)}%`)+row("可售量（進倉）",`${R.sellable} 台斤`);
+  if(R.orderSold)h+=row("社區訂單售出",`${R.orderSold} 台斤`);
+  if(R.demand!=null)h+=row("市集預估需求",`${R.demand} 台斤`)+row("市集實際售出",`${R.sold} 台斤`);
+  if(!partial)h+=row("年底過期丟棄",`${R.expired} 台斤`)+row("年底庫存",`${R.stockEnd??stockTotal()} 台斤`);
+  h+=`<tr class="sec"><td colspan="2">💵 收入（元）</td></tr>`+(Object.keys(R.revenue).length?Object.entries(R.revenue).map(([k,v])=>row(k,v)).join(""):row("（尚無）","0"))+row("收入合計",revT,"total");
+  h+=`<tr class="sec"><td colspan="2">🧾 成本（元）</td></tr>`+(Object.keys(R.costs).length?Object.entries(R.costs).map(([k,v])=>row(k,v)).join(""):row("（尚無）","0"))+row("成本合計",costT,"total");
+  h+=`<tr class="sec"><td colspan="2">📈 利潤（元）＝收入－成本</td></tr>`+row(`${revT} － ${costT}`,`<b class="${profit<0?"neg":"pos"}">${profit}</b>`,"total");
+  h+=`<tr class="sec"><td colspan="2">🏦 現金與借款（元）</td></tr>`+(R.loanIn?row("借入",`+${R.loanIn}`):"")+(R.loanRepaid?row("償還借款",`−${R.loanRepaid}`):"")+row(partial?"目前現金":"年底現金",`<b>${partial?S.farm.cash:R.cash}</b>`,"total");
+  return h+"</table>"}
+
+/* ---------------- 場景插圖（SVG） ---------------- */
+const DEFS=`<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bfe6ec"/><stop offset="1" stop-color="#eef7e9"/></linearGradient><linearGradient id="wood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c99b62"/><stop offset="1" stop-color="#a87a45"/></linearGradient></defs>`;
+const svgWrap=inner=>`<svg viewBox="0 0 600 400" class="scenesvg" role="img" aria-label="遊戲場景">${DEFS}${inner}</svg>`;
+const hills=()=>`<rect width="600" height="400" fill="url(#sky)"/><circle cx="70" cy="52" r="26" fill="#ffe08a"/><ellipse cx="300" cy="95" rx="260" ry="24" fill="#fff" opacity=".55"/><path d="M0 165 Q130 100 270 150 T600 125 V400 H0Z" fill="#a5cc90"/><path d="M0 205 Q180 155 330 195 T600 185 V400 H0Z" fill="#82b471"/>`;
+const T=(x,y,s,txt,o={})=>`<text x="${x}" y="${y}" font-size="${s}" text-anchor="${o.a||"middle"}" font-weight="${o.w||800}" fill="${o.f||"#173149"}">${txt}</text>`;
+// 茶農角色（SVG 手繪風占位圖，可換成正式角色圖）
+const farmer=(x,y,s=40)=>`<g transform="translate(${x} ${y-s*.75}) scale(${s/40})"><path d="M-10 32 v12 M10 32 v12" stroke="#5a4a3a" stroke-width="6" stroke-linecap="round"/><rect x="-13" y="8" width="26" height="26" rx="8" fill="#4f8fc0"/><path d="M-13 14 l-9 12 M13 14 l9 12" stroke="#f6d2a8" stroke-width="6" stroke-linecap="round"/><circle cx="0" cy="0" r="11" fill="#f6d2a8"/><circle cx="-4" cy="-1" r="1.6" fill="#173149"/><circle cx="4" cy="-1" r="1.6" fill="#173149"/><path d="M-3.5 4.5 q3.5 2.5 7 0" stroke="#173149" stroke-width="1.4" fill="none"/><path d="M-24 -5 L0 -22 L24 -5Z" fill="#e8c873" stroke="#a8873c" stroke-width="2"/></g>`;
+function sceneL1(st){const types=st.types||[];let tiles="";types.forEach((t,i)=>{const r=Math.floor(i/5),c=i%5,x0=40+c*88+(1-r)*26,y0=190+r*80,cx=x0+52,cy=y0+34,changed=st.init&&st.init[i]!==t;
+  tiles+=`<g data-tile="${i}" style="cursor:${st.clickable?"pointer":"default"}"><polygon points="${x0+26},${y0} ${x0+104},${y0} ${x0+78},${y0+70} ${x0},${y0+70}" fill="${t==="M"?"#a8dcb8":"#6fa35a"}" stroke="${changed?"#e4a92f":"#3d6b3a"}" stroke-width="${changed?5:2}" ${changed?'stroke-dasharray="7 4"':""}/>`+
+  (t==="M"?`<circle class="mistp" cx="${cx-12}" cy="${cy-6}" r="15" fill="#eef9ff"/><circle class="mistp" cx="${cx+14}" cy="${cy-1}" r="12" fill="#eef9ff"/><rect x="${cx-2}" y="${cy-4}" width="4" height="20" fill="#56738a"/><circle cx="${cx}" cy="${cy-5}" r="4" fill="#56738a"/>`:`<path d="M${cx-26} ${cy+14} l8 -16 M${cx-10} ${cy+16} l6 -18 M${cx+6} ${cy+14} l6 -16 M${cx+20} ${cy+12} l4 -12" stroke="#2f5f2a" stroke-width="3"/><path d="M${cx-30} ${cy+21} h52" stroke="#e0c77a" stroke-width="5"/>`)+T(cx,cy+30,15,t)+`</g>`});
+  const m=types.filter(t=>t==="M").length,label=st.showEq?`M＝${m}　G＝${10-m}　M＋G＝10`:"M＝？　G＝？　M＋G＝？";
+  let tank="";if(st.tank!=null){const lv=Math.max(0,Math.min(70,st.tank));tank=`<g><rect x="520" y="70" width="46" height="96" rx="8" fill="#fff" stroke="#296CA3" stroke-width="3"/><rect x="524" y="${162-lv*1.3}" width="38" height="${lv*1.3}" rx="5" fill="${st.tank<0?"#e98a4f":"#5aa9e6"}"/><path d="M528 166 l-8 26 M558 166 l8 26" stroke="#56738a" stroke-width="4"/>${T(543,62,13,"水塔")}${T(543,212,15,st.tank<0?"不足 "+(-st.tank):st.tank)}</g>`}
+  const fi=st.farmer??0,fr=Math.floor(fi/5),fc=fi%5;
+  return svgWrap(hills()+`<rect x="22" y="180" width="500" height="182" rx="18" fill="#b8955a" opacity=".35"/>`+tiles+`<rect x="130" y="16" width="330" height="40" rx="12" fill="#fffdf4" opacity=".95"/>`+T(295,43,20,label,{f:"#296CA3",w:900})+tank+farmer(40+fc*88+(1-fr)*26+92,190+fr*80+30,34)+T(470,385,13,"🌫️ M＝微霧噴灌　🌾 G＝草生覆蓋",{w:600}))}
+function sceneL2(st){const a=st.after,vO=a?75:60,vN=a?45:40;
+  const gauge=(x,v,l)=>`<g><rect x="${x}" y="70" width="38" height="122" rx="8" fill="#fff" stroke="#296CA3" stroke-width="2"/><rect x="${x+4}" y="${188-v*1.14}" width="30" height="${v*1.14}" rx="5" fill="#5aa9e6"/>${T(x+19,62,18,v)}${T(x+19,210,13,l,{w:700})}</g>`;
+  let rain="";if(a){rain=`<g class="rain">`;for(let i=0;i<34;i++){const x=(i*37)%600,y=20+(i*53)%170;rain+=`<line x1="${x}" y1="${y}" x2="${x-6}" y2="${y+16}" stroke="#6aa8d8" stroke-width="2"/>`}rain+="</g>"}
+  return svgWrap(hills()+`<polygon points="40,250 280,250 262,350 20,350" fill="#6fa35a" stroke="#3d6b3a" stroke-width="2"/><path d="M50 300 h200 M45 325 h205 M58 275 h195" stroke="#2f5f2a" stroke-width="3" stroke-dasharray="4 7"/><polygon points="320,250 560,240 580,350 330,350" fill="#b88a5a" stroke="#7a5a35" stroke-width="2"/><path d="M360 280 q20 10 10 30 M450 270 q-10 20 10 40 M520 285 q10 15 -5 35" stroke="#8a643b" stroke-width="3" fill="none"/>${a?`<path d="M420 330 q30 10 70 5" stroke="#5aa9e6" stroke-width="4" fill="none" stroke-dasharray="8 5"/>${T(470,366,12,"逕流（示意）",{w:600})}`:""}`+gauge(80,vO,"原茶田")+gauge(440,vN,"新茶田")+`<rect x="215" y="20" width="170" height="40" rx="12" fill="#fffdf4" opacity=".95"/>`+T(300,47,20,a?"🌧️ 雨後":"⛅ 雨前",{f:"#296CA3",w:900})+rain+T(150,385,14,"草生覆蓋",{w:600})+T(450,385,14,"裸露新坡地",{w:600})+farmer(300,300,40))}
+function sceneL3(st){const adj=st.adjusted;let trays="";for(let r=0;r<3;r++)for(let c=0;c<3;c++){const x=70+c*80,y=130+r*62;trays+=`<ellipse cx="${x}" cy="${y}" rx="34" ry="11" fill="#d9c27a" stroke="#9c7f3c"/><path d="M${x-20} ${y-2} q8 -8 14 0 q8 -8 14 0 q6 -6 12 0" stroke="#4f8a3e" stroke-width="4" fill="none"/>`}
+  return svgWrap(`<rect width="600" height="400" fill="#f3e6cc"/><rect y="300" width="600" height="100" fill="#cfa877"/><rect x="30" y="100" width="260" height="210" fill="none" stroke="#7a5a35" stroke-width="5"/>${trays}`+T(160,90,16,"萎凋架與竹篩")+`<g><rect x="320" y="40" width="250" height="130" rx="12" fill="#fffdf4" stroke="#296CA3" stroke-width="3"/>${T(445,66,16,"📋 製茶坊資料板",{f:"#296CA3"})}${T(340,96,16,"總採收量：70 台斤",{a:"start",w:700})}${T(340,124,16,"高溫可售比例：80%（遊戲設定）",{a:"start",w:700})}${T(340,152,16,"調整製茶環境：300 元",{a:"start",w:700})}</g><g><rect x="340" y="195" width="26" height="90" rx="13" fill="#fff" stroke="#173149" stroke-width="2"/><rect x="346" y="${adj?240:205}" width="14" height="${adj?40:75}" rx="7" fill="${adj?"#5aa9e6":"#e5533d"}"/>${T(353,300,13,adj?"控溫中":"高溫！")}</g><g transform="translate(450 240)"><circle r="42" fill="#e9eff3" stroke="#56738a" stroke-width="3"/><g class="${adj?"fan":""}"><path d="M0 0 L0 -34 A14 14 0 0 1 14 -10Z M0 0 L30 16 A14 14 0 0 1 4 22Z M0 0 L-30 18 A14 14 0 0 1 -20 -6Z" fill="#56738a"/></g>${T(0,62,13,adj?"通風設備運轉":"通風設備")}</g>`+farmer(250,360,40)+(st.quality?T(160,350,18,st.quality,{f:"#1d6b55"}):""))}
+function sceneL4(st){const boxes=st.boxes||[],n=boxes.length;let g="";boxes.forEach((v,i)=>{const w=n>3?70:100,x=40+i*(n>3?88:150),y=230,h=Math.min(1,v/8)*76;g+=`<g data-box="${i}" style="cursor:${st.clickable?"pointer":"default"}"><rect x="${x}" y="${y}" width="${w}" height="80" rx="8" fill="#f7ead2" stroke="#9c7f3c" stroke-width="3"/><rect x="${x+3}" y="${y+77-h}" width="${w-6}" height="${h}" rx="4" fill="#6fa35a"/>${T(x+w/2,y+104,16,v+" 台斤")}</g>`});
+  return svgWrap(`<rect width="600" height="400" fill="#f3e6cc"/><rect x="20" y="210" width="560" height="140" rx="14" fill="url(#wood)"/><ellipse cx="460" cy="150" rx="90" ry="36" fill="#6fa35a"/><path d="M400 140 q10 -12 20 0 q10 -12 20 0 q10 -12 20 0 q10 -12 20 0" stroke="#3d6b3a" stroke-width="4" fill="none"/>`+T(460,205,17,`茶葉堆：${st.pile??"?"} 台斤`)+`<rect x="30" y="24" width="300" height="70" rx="12" fill="#fffdf4" stroke="#296CA3" stroke-width="2"/>${T(180,52,15,"第一次：12 台斤 → 3 盒，每盒 4 台斤",{w:700})}${T(180,80,15,"第二次：24 台斤 → 6 盒，每盒？",{w:700})}`+g+farmer(560,120,40))}
+function sceneL5(st){let g="";for(let i=0;i<6;i++){const x=40+(i%3)*72,y=150+Math.floor(i/3)*70;g+=`<rect x="${x}" y="${y}" width="60" height="54" rx="6" fill="#f7ead2" stroke="#9c7f3c" stroke-width="3"/>${T(x+30,y+34,15,"2台斤")}`}
+  for(let i=0;i<3;i++){const x=340+i*82,y=150;g+=`<rect x="${x}" y="${y}" width="74" height="120" rx="8" fill="#e9d4ad" stroke="#9c7f3c" stroke-width="3" ${st.solved?"":'stroke-dasharray="6 4" opacity=".6"'}/>${T(x+37,y+66,16,st.solved?"4台斤":"?")}`}
+  const scale=(x,l)=>`<g><rect x="${x-60}" y="320" width="120" height="16" rx="6" fill="#56738a"/><rect x="${x-8}" y="300" width="16" height="22" fill="#56738a"/><rect x="${x-46}" y="342" width="92" height="30" rx="8" fill="#fff" stroke="#56738a" stroke-width="2"/>${T(x,363,16,l)}</g>`;
+  return svgWrap(`<rect width="600" height="400" fill="#f3e6cc"/><rect y="290" width="600" height="110" fill="url(#wood)"/>`+T(145,130,17,"小盒：每盒 2 台斤 × 6 盒")+T(452,130,17,st.solved?"大盒：每盒 4 台斤 × 3 盒":"大盒：每盒 2 倍、盒數一半")+g+scale(145,st.solved?"總重 12 台斤":"總重 ? 台斤")+scale(452,st.solved?"總重 12 台斤":"總重 ? 台斤")+`<path d="M285 210 h40 l-10 -10 M325 210 l-10 10" stroke="#296CA3" stroke-width="4" fill="none"/>`+T(300,60,22,"📦 包裝工作台",{f:"#296CA3",w:900}))}
+function sceneL6(st){const f=S.farm,y=st.year||f.year;let crates="";(f.stock||[]).slice(0,5).forEach((s,i)=>{const exp=y-s.year+1>=shelf();crates+=`<g><rect x="${400+(i%3)*62}" y="${250+Math.floor(i/3)*62}" width="56" height="54" rx="6" fill="${exp?"#f3c9a8":"#e9d4ad"}" stroke="#9c7f3c" stroke-width="2"/>${T(428+(i%3)*62,272+Math.floor(i/3)*62,12,"第"+s.year+"年")}${T(428+(i%3)*62,292+Math.floor(i/3)*62,13,s.qty+"斤")}</g>`});
+  let stripes="";for(let i=0;i<8;i++)stripes+=`<rect x="${30+i*40}" y="70" width="40" height="40" fill="${i%2?"#fff":"#e5533d"}"/>`;
+  const board=C.priceBoard.map((p,i)=>T(200,170+i*30,16,`單價 ${p.price} 元 → 預估需求 ${p.demand} 台斤`,{w:700})).join("");
+  const crowd=st.crowd||0;let people="";for(let i=0;i<Math.min(8,Math.round(crowd/12));i++)people+=`<text x="${50+i*40}" y="380" font-size="30">${["🧑","👩","👴","👧","🧔","👵","👦","👨"][i]}</text>`;
+  return svgWrap(`<rect width="600" height="400" fill="#dff0f2"/><rect y="320" width="600" height="80" fill="#d8c3a0"/>${stripes}<rect x="30" y="110" width="320" height="200" fill="#fffdf4" stroke="#9c7f3c" stroke-width="3"/>`+T(190,140,18,"🏷️ 苗栗茶市集價格板",{f:"#296CA3",w:900})+board+T(190,270,13,"（遊戲模型：價格愈高，預估需求愈少）",{w:600})+`<rect x="390" y="200" width="200" height="40" rx="10" fill="#fffdf4"/>`+T(490,226,15,"🏠 倉庫（依採收年度）")+crates+(st.promo&&st.promo!=="none"?`<rect x="400" y="60" width="180" height="50" rx="10" fill="#fff0c5" stroke="#e4a92f" stroke-width="2"/>${T(490,92,16,"📣 "+(C.promos.find(p=>p.id===st.promo)||{}).name)}`:"")+people)}
+function sceneL7(){return svgWrap(`<rect width="600" height="400" fill="#efe0c4"/><rect x="380" y="40" width="180" height="120" rx="8" fill="#bfe6ec" stroke="#7a5a35" stroke-width="6"/><path d="M380 130 Q440 90 500 120 T560 110 V160 H380Z" fill="#82b471"/><rect y="250" width="600" height="150" fill="url(#wood)"/><rect x="150" y="215" width="250" height="110" rx="6" fill="#fffdf4" stroke="#9c7f3c" stroke-width="3"/><line x1="275" y1="215" x2="275" y2="325" stroke="#9c7f3c" stroke-width="2"/><polyline points="165,300 185,280 205,290 225,260 245,270 262,245" fill="none" stroke="#296CA3" stroke-width="3"/><polyline points="290,300 310,295 330,270 350,280 370,250 388,240" fill="none" stroke="#20ad9b" stroke-width="3"/>`+T(275,350,16,"📔 十年農事日誌")+`<text x="470" y="290" font-size="40">🍵</text>`+farmer(80,250,64))}
+
+/* ---------------- 共用決策介面 ---------------- */
+function decisionStage(L,title,body,reasons){stage(L,5,`<h3 class="steptitle">🧭 ${FLOW[5]}｜${title}</h3>${body}<p class="prompt" style="font-size:16px">我做這個決定的主要理由：</p><div class="chips">${reasons.map((r,i)=>`<button class="chip" data-rs="${i}">${esc(r)}</button>`).join("")}</div><div id="fb" class="feedback"></div><div class="btnrow"><button id="decideBtn">確認決策</button></div>`);let reason="";$$("[data-rs]").forEach(b=>b.onclick=()=>{reason=reasons[+b.dataset.rs];$$("[data-rs]").forEach(x=>x.classList.toggle("sel",x===b));sound("tap")});return()=>reason}
+function bindPick(attr,onChange){let v=null;$$(`[data-${attr}]`).forEach(b=>b.onclick=()=>{v=b.dataset[attr];$$(`[data-${attr}]`).forEach(x=>x.classList.toggle("sel",x===b));sound("tap");onChange&&onChange(v)});return()=>v}
+function allocationUI(y,M){return `<div class="rule">遊戲模型（可由老師調整）：每塊微霧田用 ${C.mistWater} 單位水、產量較高（水足 ${C.yieldMist} 台斤，水塔不足只有 ${C.yieldMistShort} 台斤）；每塊草生田幫水塔多保住 ${C.grassKeep} 單位水，產量 ${C.yieldGrass} 台斤（乾旱 ${C.yieldGrassDrought} 台斤）。今年雨量帶來 ${isDrought(y)?C.rainDrought:C.rainNormal} 單位水${isDrought(y)?"（乾旱年）":""}。</div><label>微霧田 M：<b id="mVal">${M}</b> 塊　草生田 G：<b id="gVal">${10-M}</b> 塊<input class="range" type="range" min="0" max="10" value="${M}" id="mRange" aria-label="微霧田塊數"></label><div class="preview"><div>M＋G<br><b id="pSum">10</b></div><div>水塔預估<br><b id="pTank"></b></div><div>預估採收<br><b id="pYield"></b> 台斤</div><div>營運費<br><b id="pOp"></b> 元</div></div>`}
+function bindAllocation(y,onChange){const r=$("#mRange");const upd=()=>{const M=+r.value,G=10-M,p=projectYear(M,G,y);$("#mVal").textContent=M;$("#gVal").textContent=G;$("#pSum").textContent=M+G;$("#pTank").innerHTML=p.short?`<span class="neg">不足 ${-p.tank}</span>`:p.tank;$("#pYield").textContent=p.yield;$("#pOp").textContent=C.opBase+C.opPerMist*M;onChange&&onChange(M,p)};r.oninput=upd;upd();return()=>+r.value}
+
+/* ---------------- 七個關卡 ---------------- */
+function settleStep(extrasFn){return{kind:"custom",flow:6,render:async(L,st,next)=>{stage(L,6,`<h3 class="steptitle">📊 第 ${L.year} 年結算</h3><div id="settle"><p>茶園正在採收、販售與結帳……</p></div>`);
+  if(!S.farm.over)await autoYear(L.year,extrasFn?extrasFn():{});const R=S.farm.years.find(r=>r.year===L.year);
+  $("#settle").innerHTML=(!R?`<p>茶園經營已結束（${esc(S.farm.overReason)}），本關以練習模式進行。</p>`:`<p class="small">第 1–5 年市集以單價 ${C.basePrice} 元、不宣傳自動販售；第六關起由你決定。所有數字都是遊戲模型計算，不是真實數據。</p>${L.settleNote?L.settleNote(R):""}${ledgerHTML(R)}`)+`<div class="btnrow"><button id="nextBtn">下一步 ➜</button></div>`;$("#nextBtn").onclick=next}}}
+
+const L1={id:1,year:1,title:"十格茶田配置",concept:"和不變",emoji:"🌱",
+ mission:"茶園有 10 塊田。在乾旱來臨前，重新配置微霧噴灌田 M 和草生覆蓋田 G。",
+ story:["苗栗的茶園共有 10 塊田。","原本有 4 塊微霧噴灌田（M）和 6 塊草生覆蓋田（G）。","氣象站預告今年夏天可能乾旱。","茶農想把微霧田增加 2 塊，並維持茶田總數不變。","請重新配置茶田。"],
+ init:()=>({types:["M","M","M","M","G","G","G","G","G","G"],farmer:0,base:["M","M","M","M","G","G","G","G","G","G"]}),scene:sceneL1,
+ steps:[{kind:"read"},
+  {kind:"sentences",flow:1,item:"L1-關係句",prompt:"哪一句說出了「誰在改變、什麼不變」？請點選關係句。",correct:[3],
+   feedback:{0:"這句告訴我們總數，但有說到要怎麼改變嗎？",1:"這句是原本的配置，還沒說到變化。",2:"乾旱是原因，但沒有說數量怎麼變。",4:"這句是要做的事情。關係藏在哪一句？"},
+   hints:["哪一句同時說到「改變」和「不變」？","找找看有「增加」和「總數」的句子。"],success:"這句告訴我們：微霧田要增加 2 塊，但茶田總數要維持 10 塊。"},
+  {kind:"match",flow:2,item:"L1-數量對象",prompt:"每個數字分別代表什麼？請配對。",options:["茶田總數","原本的微霧田","原本的草生田","要改成微霧田的塊數"],
+   tokens:[{label:"10",answer:"茶田總數",fb:"「共有」通常是在說全部。"},{label:"4",answer:"原本的微霧田",fb:"4 後面接的是哪一種田？"},{label:"6",answer:"原本的草生田",fb:"6 後面接的是哪一種田？"},{label:"2",answer:"要改成微霧田的塊數",fb:"2 是要改變的塊數，不是某一種田原本的數量。",mis:"CHANGE-AS-AMOUNT"}],
+   hints:["回到故事，看每個數字後面接的是什麼字。","「增加 2 塊」說的是哪一種田在改變？"],success:"數字和對象都對上了！"},
+  {kind:"choice",flow:3,item:"L1-判讀變化",prompt:"微霧田增加 2 塊後，要維持總數 10 塊，草生田要怎麼變？",correct:1,
+   options:[{t:"草生田也增加 2 塊",fb:"如果兩種田都增加 2 塊，總數會變成多少？還是 10 嗎？",mis:"BOTH-INCREASE"},{t:"草生田減少 2 塊"},{t:"草生田不用變",fb:"如果草生田沒有減少，4＋2＋6 會是多少？",mis:"IGNORE-TOTAL"}],
+   hints:["增加的兩塊微霧田，原本是什麼田？","茶園原本總共有幾塊田？調整後還要幾塊？"],success:"一邊增加多少，另一邊就要減少相同數量，總和才會不變。"},
+  {kind:"custom",flow:4,item:"L1-田格配置",prompt:"在茶園圖上點選田格，把它換成另一種農法。完成後填寫 M、G 和 M＋G。",hints:["題目說微霧田要從 4 塊變成幾塊？","增加的兩塊微霧田，原本是什麼田？","調整後，兩種田加起來還是十塊嗎？"],
+   render(L,st,next){L.st.init=[...L.st.base];L.st.types=[...L.st.base];L.st.clickable=true;L.st.showEq=false;
+    stepShell(L,st,`<div class="eq">M＝<input class="num" id="mIn" inputmode="numeric">　G＝<input class="num" id="gIn" inputmode="numeric">　M＋G＝<input class="num" id="sIn" inputmode="numeric"></div><p class="small">提示：被你改過的田會出現金色虛線框。</p>`);
+    const tr=makeTracker(L.id,st.flow,st.item);bindHints(tr,st.hints);
+    const draw=()=>{setScene(L.scene(L.st));$$("[data-tile]").forEach(el=>el.onclick=()=>{if(!L.st.clickable)return;const i=+el.dataset.tile;L.st.types[i]=L.st.types[i]==="M"?"G":"M";L.st.farmer=i;sound("tap");draw()})};draw();
+    $("#checkBtn").onclick=()=>{const v=["#mIn","#gIn","#sIn"].map(s=>$(s).value.trim());if(v.some(x=>x==="")){toast("請填完 M、G、M＋G");return}const n=v.map(Number),m=L.st.types.filter(t=>t==="M").length,ok=m===6&&n[0]===6&&n[1]===4&&n[2]===10;
+     tr.attempt(`田格M${m}G${10-m}；填${n.join("/")}`,ok,ok?"":(m!==6?"GRID-COUNT":n[2]!==10?"TOTAL-CHANGED":"SYMBOL-MISMATCH"));
+     if(ok){L.st.showEq=true;L.st.clickable=false;draw();finishStep(tr,true,"✅ 4＋6＝10，改完後 6＋4＝10。只是換了農法，茶田總數沒有變！",next)}
+     else if(tr.attempts>=MAX_TRIES){L.st.types=["M","M","M","M","M","M","G","G","G","G"];L.st.showEq=true;L.st.clickable=false;draw();$("#mIn").value=6;$("#gIn").value=4;$("#sIn").value=10;finishStep(tr,false,"💡 我們一起看：把 2 塊草生田改成微霧田，M 從 4 變 6，G 從 6 變 4，總數還是 10。",next)}
+     else retry(m!==6?`現在畫面上有 ${m} 塊微霧田。題目說要從 4 塊增加幾塊？檢查金色框的田。`:n[2]!==10?"調整後，兩種田加起來還是十塊嗎？":"田格是對的！再數一數畫面上的 M 和 G，數字有對上嗎？")}}},
+  {kind:"fill",flow:4,item:"L1-算式表示",prompt:"把剛剛的調整寫成算式。",template:"(4 ＋ [[a]]) ＋ (6 － [[b]]) ＝ [[c]]",answers:{a:2,b:2,c:10},
+   check:(v)=>v.b!==v.a?{msg:"草生田減少的數量，要和微霧田增加的一樣多嗎？",mis:"UNEQUAL-CHANGE"}:v.c!==10?{msg:"調整後茶田總數有改變嗎？",mis:"TOTAL-CHANGED"}:null,
+   hints:["微霧田增加幾塊？草生田減少幾塊？","總數是多少塊？"],success:"(4＋2)＋(6－2)＝10：一邊加 2、一邊減 2，和不變。"},
+  {kind:"custom",flow:5,render(L,st,next){const t0=now(),y=1;L.st.clickable=false;L.st.showEq=true;L.st.init=null;
+    const getReason=decisionStage(L,"乾旱前的最後配置",`<p>題目的調整是 6 塊微霧、4 塊草生。真正經營時，你可以自己決定今年的配置（總數一定是 10 塊）。</p>${allocationUI(y,6)}`,["水塔還有剩，比較安全","產量比較高","水和產量兩邊平衡","營運費比較低"]);
+    bindAllocation(y,(M,p)=>{L.st.types=Array.from({length:10},(_,i)=>i<M?"M":"G");L.st.tank=p.tank;setScene(L.scene(L.st))});
+    $("#decideBtn").onclick=()=>{const r=getReason();if(!r){toast("請選一個理由");return}const M=+$("#mRange").value;S.farm.M=M;S.farm.G=10-M;logDecision(1,"L1-乾旱配置",`M${M}/G${10-M}`,r,t0);next()}}},
+  settleStep(),
+  {kind:"choice",flow:6,item:"L1-反思",prompt:"想一想：如果再把 1 塊草生田改成微霧田，M＋G 會是多少？",correct:1,options:[{t:"9",mis:"SUM-DECREASE",fb:"改種別的農法，田會不見嗎？"},{t:"10"},{t:"11",mis:"SUM-INCREASE",fb:"是新增一塊田，還是把一塊田改種？"}],hints:["這是「新增」還是「改種」？"],success:"改種只是一邊加 1、一邊減 1，總數仍是 10。"}]};
+
+const L2={id:2,year:2,title:"新茶田雨後水量差距",concept:"差不變及其條件",emoji:"🌧️",
+ mission:"比較原茶田和新茶田在雨前、雨後的水分差距，再決定怎麼處理新茶田。",
+ story:["茶農在坡地開拓了一塊新茶田，地面暫時沒有草生覆蓋。","雨前，原茶田的水分指標是 60 分，新茶田是 40 分。","這天下了一場大雨。","雨後，原茶田的水分指標有效增加 15 分，新茶田只有效增加 5 分。","請判斷：兩塊田的水分差距有沒有改變？"],
+ init:()=>({after:false}),scene:sceneL2,note:"水分指標是遊戲中的模擬數字。",
+ steps:[{kind:"read"},
+  {kind:"sentences",flow:1,item:"L2-關係句",prompt:"哪一句說出兩塊田各自怎麼變？",correct:[3],
+   feedback:{0:"這句介紹新茶田，還沒有數量的變化。",1:"這句是雨前的資料。變化在哪一句？",2:"同一場雨，不代表兩塊田留下一樣多的水。哪一句說了各自增加多少？",4:"這句是問題。關係句在哪裡？"},
+   hints:["找找有「增加」的句子。","哪一句同時提到兩塊田增加的量？"],success:"原茶田增加 15 分、新茶田增加 5 分：兩塊田增加的量不同。"},
+  {kind:"match",flow:2,item:"L2-數量對象",prompt:"每個數字屬於哪一塊田、是什麼時候的資料？",options:["原茶田雨前","新茶田雨前","原茶田增加的量","新茶田增加的量"],
+   tokens:[{label:"60",answer:"原茶田雨前"},{label:"40",answer:"新茶田雨前"},{label:"15",answer:"原茶田增加的量",fb:"15 是「增加」的量，還是雨後的水分？它屬於哪一塊田？",mis:"OBJECT-SWAP"},{label:"5",answer:"新茶田增加的量",fb:"「只有效增加 5 分」說的是哪一塊田？",mis:"OBJECT-SWAP"}],
+   hints:["「雨前」那一句有兩個數字，依順序對應兩塊田。","「有效增加」後面的數字，是增加的量。"],success:"分清楚對象，才不會把數字算錯地方。"},
+  {kind:"choice",flow:3,item:"L2-判讀變化",prompt:"兩塊田增加的水分一樣多嗎？差距會怎樣？",correct:1,
+   options:[{t:"一樣多，所以差距不變",fb:"15 和 5 一樣嗎？同一場雨，留下的水一定一樣多嗎？",mis:"SAME-RAIN-SAME-ADD"},{t:"原茶田增加較多，差距變大"},{t:"新茶田增加較多，差距變小",fb:"15 和 5 分別屬於哪一塊田？",mis:"OBJECT-SWAP"}],
+   hints:["兩塊田增加的數量相同嗎？","兩個數增加「相同」的量，差才會維持原狀。"],success:"兩數增加的量不同，原來的差距就會改變。"},
+  {kind:"fill",flow:4,item:"L2-水位與算式",prompt:"按下「雨前／雨後」切換場景圖中的水位尺，再寫出算式。",
+   visual:`<div class="btnrow" style="margin-top:4px"><button class="secondary" id="tBefore">⛅ 雨前</button><button class="secondary" id="tAfter">🌧️ 雨後</button></div>`,
+   template:"雨前差距：60 － 40 ＝ [[a]]<br>雨後差距：(60＋15) － (40＋5) ＝ [[b]] － [[c]] ＝ [[d]]<br>差距改變：雨後差距比雨前多 [[e]] 分",answers:{a:20,b:75,c:45,d:30,e:10},
+   onShow:L=>{$("#tBefore").onclick=()=>{L.st.after=false;setScene(L.scene(L.st))};$("#tAfter").onclick=()=>{L.st.after=true;setScene(L.scene(L.st))}},
+   check:v=>v.d===10?{msg:"你寫的 10 分是 15－5，這代表什麼？題目要找的是雨後兩塊田的差距。",mis:"ADD-DIFF-AS-GAP"}:v.e===30?{msg:"30 是雨後的差距。差距「改變」多少，要和雨前的差距比較。",mis:"GAP-NOT-CHANGE"}:(v.b!==75||v.c!==45)?{msg:"雨後的水分＝雨前＋有效增加。兩塊田各是多少？",mis:"AFTER-VALUE"}:null,
+   hints:["先算雨前要比較哪兩個數？","雨後每塊田＝雨前＋增加的量。","差距改變＝雨後差距－雨前差距。"],success:"雨前差 20、雨後差 30，差距增加了 10 分。"},
+  {kind:"custom",flow:5,render(L,st,next){const t0=now();L.st.after=true;
+    const getReason=decisionStage(L,"新茶田怎麼處理？",`<p>新茶田留不住水，雨水容易變成逕流。請選擇處理方式：</p>${C.newFieldOptions.map(o=>`<button class="optcard" data-nf="${o.id}">${esc(o.name)}　<b>${o.cost} 元</b><small>${o.id==="cover"?`保水較好，第 ${C.newFieldFrom} 年起每年多收 ${C.newFieldYield} 台斤。`:o.id==="assess"?`由專業人員確認坡地狀況後再覆蓋，費用較高但較安心；第 ${C.newFieldFrom} 年起每年多收 ${C.newFieldYield} 台斤。`:"不花錢，但新茶田不會帶來收成。"}</small></button>`).join("")}<div class="safety">⚠️ 安全原則：坡地是否有滑動風險，需要由專業人員評估。草生覆蓋可以幫助保水，但不是保證安全的唯一方法。</div>`,["比較能保住水","比較安全","比較省錢","以後收成比較多"]);
+    const getNf=bindPick("nf");
+    $("#decideBtn").onclick=async()=>{const id=getNf(),r=getReason();if(!id||!r){toast("請選擇處理方式和理由");return}const o=C.newFieldOptions.find(x=>x.id===id);const ok=await pay(o.cost,"新茶田："+o.name);S.farm.newField=ok?id:"wait";logDecision(2,"L2-新茶田處理",ok?o.name:`${o.name}（資金不足，改為暫緩）`,r,t0);next()}}},
+  settleStep(),
+  {kind:"choice",flow:6,item:"L2-反思",prompt:"如果雨後兩塊田都「有效增加 10 分」，兩塊田的差距會是多少？",correct:0,options:[{t:"20 分"},{t:"30 分",mis:"ALWAYS-CHANGE",fb:"(60＋10)－(40＋10) 等於多少？"},{t:"10 分",mis:"ADD-AS-GAP",fb:"10 是增加的量，不是兩塊田的差。"}],hints:["兩數增加相同的量，差會怎樣？"],success:"兩數同時增加相同的量，差不變：70－50＝20。"}]};
+
+const L3={id:3,year:3,title:"高溫製茶與可售茶量",concept:"數量、單位與百分率",emoji:"🌡️",
+ mission:"高溫警報來了！判讀採收量、可售比例和調整成本，決定要不要調整製茶環境。",
+ story:["茶葉採收後，小茶農把茶菁送到製茶坊。","今年茶園採收了 70 台斤茶葉。","氣象站發布高溫警報。","依本次遊戲設定，高溫下有 80% 的茶葉可以進入銷售。","調整製茶環境（通風與控溫）需要花費 300 元。"],
+ init:()=>({adjusted:false}),scene:sceneL3,note:"80% 是遊戲參數，不是研究證明高溫固定造成 20% 損失。",
+ steps:[{kind:"read"},
+  {kind:"sentences",flow:1,item:"L3-關係句",prompt:"哪一句說出「可以賣的茶」和「全部的茶」之間的關係？",correct:[3],
+   feedback:{1:"70 台斤是全部的採收量。哪一句說了可以賣的比例？",2:"高溫是事件，哪一句給了遊戲的比例？",4:"這句是費用。可售量的關係在哪一句？",0:"這句在說故事的開頭。"},
+   hints:["找找有百分率（%）的句子。"],success:"80% 的茶葉可以銷售：可售量是全部採收量的一部分。"},
+  {kind:"match",flow:2,item:"L3-數量對象",prompt:"每個數量代表什麼？",options:["全部的採收量（100%）","可以銷售的比例","調整製茶環境的費用","不能銷售的茶葉量"],
+   tokens:[{label:"70 台斤",answer:"全部的採收量（100%）"},{label:"80%",answer:"可以銷售的比例",fb:"80% 是一個比例，還是一個重量？",mis:"PERCENT-AS-QTY"},{label:"300 元",answer:"調整製茶環境的費用",fb:"單位是「元」，代表的是錢。",mis:"UNIT-CONFUSE"}],
+   hints:["看單位：台斤、%、元各代表什麼？"],success:"台斤是重量、% 是比例、元是錢，三個數量不能混在一起算。"},
+  {kind:"choice",flow:3,item:"L3-判讀變化",prompt:"80% 是以哪個數量當作「全部」？",correct:0,
+   options:[{t:"70 台斤"},{t:"80 台斤",fb:"80% 是 80 台斤嗎？百分率是和哪個「全部」比較？",mis:"PERCENT-AS-QTY"},{t:"300 元",fb:"300 元的單位是元，可售茶量的單位是什麼？",mis:"UNIT-CONFUSE"}],
+   hints:["「有 80% 的茶葉」是指哪些茶葉的 80%？"],success:"以今年採收的 70 台斤當作 100%。"},
+  {kind:"custom",flow:4,item:"L3-百分率圖示",prompt:"10 片茶葉代表全部 70 台斤（每片＝10%＝7 台斤）。請點選「可以銷售」的茶葉。",hints:["10 片代表 100%，那 80% 是幾片？","你要標示的是可以售出的，還是不能售出的？"],
+   render(L,st,next){const on=Array(10).fill(false);stepShell(L,st,`<div class="grid10">${on.map((_,i)=>`<button class="leaf" data-lf="${i}">🍃<small>7 台斤</small></button>`).join("")}</div><p id="lfCount" class="small">已標示 0 片＝0%＝0 台斤</p>`);
+    const tr=makeTracker(L.id,st.flow,st.item);bindHints(tr,st.hints);
+    $$("[data-lf]").forEach(b=>b.onclick=()=>{const i=+b.dataset.lf;on[i]=!on[i];b.classList.toggle("on",on[i]);const n=on.filter(Boolean).length;$("#lfCount").textContent=`已標示 ${n} 片＝${n*10}%＝${n*7} 台斤`;sound("tap")});
+    $("#checkBtn").onclick=()=>{const n=on.filter(Boolean).length;const ok=n===8;tr.attempt(`${n}片`,ok,ok?"":n===2?"COMPUTE-LOSS":"PERCENT-COUNT");
+     if(ok)finishStep(tr,true,"✅ 8 片＝80%＝56 台斤可以銷售。",next);else if(tr.attempts>=MAX_TRIES){finishStep(tr,false,"💡 我們一起看：10 片是 100%，80% 就是 8 片，8×7＝56 台斤。",next)}else retry(n===2?"你標示的是不能售出的部分嗎？題目要找可以銷售的。":"10 片代表 100%，80% 應該是幾片？")}}},
+  {kind:"fill",flow:4,item:"L3-百分率算式",prompt:"寫成算式，並選出答案的單位。",template:"80%＝0.8<br>可售茶量：70 × 0.8 ＝ [[a]] [[u:台斤|元|%]]",answers:{a:56,u:"台斤"},
+   check:v=>v.a===14?{msg:"你算的是不能售出的部分，還是可以售出的部分？",mis:"COMPUTE-LOSS"}:v.a===80?{msg:"80% 不是 80 台斤，要用 70 台斤去乘 0.8。",mis:"PERCENT-AS-QTY"}:v.a===56?{msg:"數字對了！答案的單位應該是元還是台斤？",mis:"UNIT"}:null,
+   hints:["80% 寫成小數是 0.8。","算完後，答案的單位應該是元還是台斤？"],success:"70×0.8＝56 台斤：可售量是產量的一部分。",onSolved:L=>{L.st.quality="✅ 合格 56 台斤／待觀察 14 台斤";setScene(L.scene(L.st))}},
+  {kind:"custom",flow:5,render(L,st,next){const t0=now(),adjQ=Math.floor(C.heatYield*C.sellHeatAdjusted),noQ=Math.floor(C.heatYield*C.sellHeat);
+    const getReason=decisionStage(L,"要不要調整製茶環境？",`<button class="optcard" data-ha="yes">調整通風與控溫：花 ${C.heatAdjustCost} 元<small>依遊戲設定，可售比例提高到 ${Math.round(C.sellHeatAdjusted*100)}%：70×${C.sellHeatAdjusted}≈${adjQ} 台斤</small></button><button class="optcard" data-ha="no">不調整：不花錢<small>可售比例 ${Math.round(C.sellHeat*100)}%：${noQ} 台斤</small></button><div class="rule">想一想：多出來的 ${adjQ-noQ} 台斤，如果以每台斤 ${C.basePrice} 元賣掉，可多收入 ${(adjQ-noQ)*C.basePrice} 元。但要賣得掉才算數，倉庫和需求也要一起看。</div>`,["多賣的錢比費用多","想省下費用","擔心茶葉賣不完","想讓茶葉品質更穩定"]);
+    const getH=bindPick("ha",v=>{L.st.adjusted=v==="yes";setScene(L.scene(L.st))});
+    $("#decideBtn").onclick=async()=>{const h=getH(),r=getReason();if(!h||!r){toast("請選擇方案和理由");return}let adj=false;if(h==="yes")adj=await pay(C.heatAdjustCost,"設備：調整製茶環境");S.farm.heatAdjusted=adj;L.st.adjusted=adj;logDecision(3,"L3-製茶調整",h==="yes"?(adj?"調整":"想調整但資金不足"):"不調整",r,t0);next()}}},
+  settleStep(),
+  {kind:"choice",flow:6,item:"L3-反思",prompt:"下面哪一項是「遊戲設定的參數」，不是研究證明的固定事實？",correct:0,options:[{t:"高溫時固定有 80% 的茶葉可以銷售"},{t:"製茶時的溫度、濕度和時間會影響茶葉",fb:"這是研究支持的方向。但「固定 80%」呢？",mis:"MODEL-AS-FACT"},{t:"台斤是重量單位",fb:"這是單位的定義，不是遊戲參數。"}],hints:["哪一個數字是遊戲為了計算而設定的？"],success:"80% 是模型假設；真實世界的損耗會因很多條件而不同。"}]};
+
+const L4={id:4,year:4,title:"茶葉分裝與商不變",concept:"商不變",emoji:"📦",
+ mission:"社區訂購禮盒。比較兩次分裝時，每盒的茶葉量是否相同。",
+ story:["社區訂購茶葉作為活動禮品。","第一次，茶農把 12 台斤茶葉平均裝入 3 盒，每盒 4 台斤。","第二次訂單，茶葉量和盒數都變成原來的 2 倍：24 台斤平均裝入 6 盒。","兩次每盒裝的茶葉量相同嗎？"],
+ init:()=>({boxes:[0,0,0,0,0,0],pile:24}),scene:sceneL4,
+ steps:[{kind:"read"},
+  {kind:"sentences",flow:1,item:"L4-關係句",prompt:"哪一句說出茶葉量和盒數怎麼變？",correct:[2],feedback:{0:"這句說明為什麼要分裝。",1:"這句是第一次的資料，兩次的關係在哪一句？",3:"這句是問題。"},hints:["找找有「倍」的句子。"],success:"茶葉量和盒數「都」變成 2 倍。"},
+  {kind:"match",flow:2,item:"L4-數量對象",prompt:"每個數字代表什麼？",options:["第一次茶葉總量","第一次盒數","第二次茶葉總量","第二次盒數","每盒茶葉量"],
+   tokens:[{label:"12",answer:"第一次茶葉總量"},{label:"3",answer:"第一次盒數"},{label:"24",answer:"第二次茶葉總量",fb:"24 是全部茶葉，還是每盒茶葉？",mis:"TOTAL-PER-CONFUSE"},{label:"6",answer:"第二次盒數"},{label:"4",answer:"每盒茶葉量"}],
+   hints:["「平均裝入」前面是總量，後面是盒數。"],success:"總量、份數、每份量分清楚了。"},
+  {kind:"choice",flow:3,item:"L4-判讀變化",prompt:"第二次和第一次比，茶葉量和盒數各變成幾倍？",correct:0,
+   options:[{t:"茶葉 2 倍，盒數也 2 倍"},{t:"茶葉 2 倍，盒數不變",fb:"第二次有幾盒？第一次有幾盒？",mis:"IGNORE-DIVISOR"},{t:"茶葉 2 倍，每盒的量也 2 倍",fb:"你要比較的是全部茶葉，還是每盒茶葉？還沒算之前，能確定每盒變 2 倍嗎？",mis:"DIVIDEND-ONLY"}],
+   hints:["12 變 24 是幾倍？3 變 6 是幾倍？"],success:"被除數和除數同時乘 2。"},
+  {kind:"custom",flow:4,item:"L4-分裝操作",prompt:"點場景圖中的盒子，每點一下放進 1 台斤茶葉。把 24 台斤平均裝進 6 盒。",hints:["平均分裝，就是每盒要一樣多。","24 台斤分給 6 盒，每盒幾台斤？"],
+   render(L,st,next){L.st.boxes=[0,0,0,0,0,0];L.st.pile=24;L.st.clickable=true;stepShell(L,st,`<div class="btnrow" style="margin-top:0"><button class="secondary" id="resetBox">全部倒回重來</button></div>`);
+    const tr=makeTracker(L.id,st.flow,st.item);bindHints(tr,st.hints);
+    const draw=()=>{setScene(L.scene(L.st));$$("[data-box]").forEach(el=>el.onclick=()=>{if(!L.st.clickable)return;if(L.st.pile<=0){toast("茶葉堆已經空了");return}L.st.boxes[+el.dataset.box]++;L.st.pile--;sound("tap");draw()})};draw();
+    $("#resetBox").onclick=()=>{L.st.boxes=[0,0,0,0,0,0];L.st.pile=24;draw()};
+    $("#checkBtn").onclick=()=>{const b=L.st.boxes,eq=b.every(x=>x===b[0]),ok=L.st.pile===0&&eq;tr.attempt(b.join("-"),ok,ok?"":!eq?"UNEQUAL-SHARE":"NOT-ALL");
+     if(ok){L.st.clickable=false;draw();finishStep(tr,true,"✅ 每盒都是 4 台斤，和第一次一樣！",next)}
+     else if(tr.attempts>=MAX_TRIES){L.st.boxes=[4,4,4,4,4,4];L.st.pile=0;L.st.clickable=false;draw();finishStep(tr,false,"💡 我們一起看：24 台斤平均分成 6 盒，每盒 4 台斤。",next)}
+     else retry(L.st.pile>0?`茶葉堆還有 ${L.st.pile} 台斤，要全部裝完喔。`:"每盒要一樣多，才是「平均」分裝。")}}},
+  {kind:"fill",flow:4,item:"L4-除法算式",prompt:"用除法表示兩次的分裝。",template:"第一次：12 ÷ 3 ＝ [[a]] 台斤<br>第二次：24 ÷ 6 ＝ [[b]] 台斤<br>兩次每盒的量 [[c:相同|不同]]",answers:{a:4,b:4,c:"相同"},
+   check:v=>v.b===8?{msg:"如果盒數沒有跟著增加，每盒才會變多。第二次有幾盒？",mis:"IGNORE-DIVISOR"}:null,hints:["總量÷份數＝每份量。"],success:"被除數和除數同乘 2，商不變：12÷3＝24÷6＝4。"},
+  {kind:"custom",flow:5,render(L,st,next){const t0=now();
+    const getReason=decisionStage(L,"要接社區禮盒訂單嗎？",`<p>社區想買 <b>${C.order.qty} 台斤</b>，每台斤 <b>${C.order.price} 元</b>。接單會先從今年倉庫拿出 ${C.order.qty} 台斤，剩下的茶才拿到市集賣。</p><button class="optcard" data-od="yes">接單<small>可確定收入 ${C.order.qty}×${C.order.price}＝${C.order.qty*C.order.price} 元</small></button><button class="optcard" data-od="no">婉拒<small>把茶葉留給市集（市集需求有限，賣不完會進倉庫）</small></button><div class="rule">今年是${isDrought(4)?"乾旱":"一般"}年。目前倉庫有 ${stockTotal()} 台斤（採收前）。</div>`,["收入比較確定","怕茶葉不夠在市集賣","庫存太多想先賣掉","幫助社區活動"]);
+    const getO=bindPick("od");$("#decideBtn").onclick=()=>{const o=getO(),r=getReason();if(!o||!r){toast("請選擇方案和理由");return}L.st.order=o==="yes";logDecision(4,"L4-社區訂單",o==="yes"?"接單":"婉拒",r,t0);next()}}},
+  settleStep(()=>({order:L4.st.order})),
+  {kind:"choice",flow:6,item:"L4-反思",prompt:"如果 24 台斤只平均裝進 3 盒，每盒會是多少？",correct:1,options:[{t:"4 台斤",fb:"盒數沒有跟著變 2 倍，商還會一樣嗎？",mis:"ALWAYS-SAME"},{t:"8 台斤"},{t:"12 台斤",fb:"24÷3 等於多少？"}],hints:["24÷3＝？"],success:"只有被除數變 2 倍，商就變 2 倍。兩個數要「同乘相同倍數」，商才不變。"}]};
+
+const L5={id:5,year:5,title:"包裝改造與積不變",concept:"積不變",emoji:"🎁",
+ mission:"市集客戶想改用大包裝。調整每盒重量和盒數，判斷茶葉總量有沒有改變。",
+ story:["市集客戶希望改用大包裝。","原本每盒裝 2 台斤，共有 6 盒。","改用大盒後，每盒裝量變成 2 倍，盒數變成原來的一半。","茶葉總量有沒有改變？"],
+ init:()=>({solved:false}),scene:sceneL5,
+ steps:[{kind:"read"},
+  {kind:"sentences",flow:1,item:"L5-關係句",prompt:"哪一句說出每盒重量和盒數怎麼變？",correct:[2],feedback:{0:"這句說明原因。",1:"這句是原本的包裝。變化在哪一句？",3:"這句是問題。"},hints:["找找有「2 倍」和「一半」的句子。"],success:"每盒變 2 倍、盒數變一半：一個變大、一個變小。"},
+  {kind:"match",flow:2,item:"L5-數量對象",prompt:"每個數量說的是什麼？",options:["原本每盒重量","原本盒數","每盒重量的變化","盒數的變化","茶葉總量的變化"],
+   tokens:[{label:"2 台斤",answer:"原本每盒重量"},{label:"6 盒",answer:"原本盒數"},{label:"2 倍",answer:"每盒重量的變化",fb:"「每盒裝量變成 2 倍」，2 倍跟在誰後面？"},{label:"一半",answer:"盒數的變化",fb:"「盒數變成原來的一半」，一半修飾的是哪個量？",mis:"HALF-TOTAL"}],
+   hints:["看「2 倍」「一半」前面接的是哪個詞。"],success:"「2 倍」說每盒重量，「一半」說盒數。"},
+  {kind:"choice",flow:3,item:"L5-判讀變化",prompt:"題目中的「一半」指的是哪個數量？",correct:0,
+   options:[{t:"盒數"},{t:"茶葉總量",fb:"句子說「盒數變成原來的一半」，一半前面接的是什麼？",mis:"HALF-TOTAL"},{t:"每盒重量",fb:"每盒重量是變 2 倍，還是變一半？",mis:"HALF-WRONG-FACTOR"}],
+   hints:["把句子拆成兩半讀：「每盒裝量變成 2 倍」、「盒數變成原來的一半」。"],success:"每盒 2 台斤→4 台斤；6 盒→3 盒。"},
+  {kind:"fill",flow:4,item:"L5-乘法表格",prompt:"完成包裝前後的表格。",
+   template:`<table class="ledger" style="font-size:18px"><tr><th></th><th>每盒重量</th><th></th><th>盒數</th><th></th><th>總重量</th></tr><tr><td>小盒</td><td>[[a]]</td><td>×</td><td>[[b]]</td><td>＝</td><td>[[c]]</td></tr><tr><td>大盒</td><td>[[d]]</td><td>×</td><td>[[e]]</td><td>＝</td><td>[[f]]</td></tr></table>茶葉總量 [[g:沒有改變|變多|變少]]`,answers:{a:2,b:6,c:12,d:4,e:3,f:12,g:"沒有改變"},
+   check:v=>v.e===6?{msg:"盒數有變嗎？題目說盒數變成原來的多少？",mis:"IGNORE-HALF"}:v.f===24?{msg:"每盒變 2 倍、盒數變一半，總量真的變多嗎？再檢查大盒的盒數。",mis:"IGNORE-HALF"}:v.g==="變少"?{msg:"「一半」說的是盒數，不是總量。",mis:"HALF-TOTAL"}:null,
+   hints:["大盒每盒：2 的 2 倍是多少？","大盒盒數：6 的一半是多少？","兩個乘法式代表的是同一批茶葉嗎？"],success:"2×6＝4×3＝12：一個因數乘 2、另一個除以 2，積不變。",onSolved:L=>{L.st.solved=true;setScene(L.scene(L.st))}},
+  {kind:"custom",flow:5,render(L,st,next){const t0=now(),P=C.pack;
+    const getReason=decisionStage(L,"今年市集用哪種包裝？",`<p>今年市集賣出的茶葉都要包裝。比較裝 12 台斤時的包裝費：</p><button class="optcard" data-pk="small">${P.small.name}：每盒 ${P.small.per} 台斤，${P.small.cost} 元／盒<small>12 台斤要 ${12/P.small.per} 盒，共 ${12/P.small.per*P.small.cost} 元</small></button><button class="optcard" data-pk="big">${P.big.name}：每盒 ${P.big.per} 台斤，${P.big.cost} 元／盒<small>12 台斤要 ${12/P.big.per} 盒，共 ${12/P.big.per*P.big.cost} 元</small></button><div class="rule">兩種包裝裝的茶葉總量一樣（積不變），但盒數不同，包裝費也不同。</div>`,["包裝費比較少","客戶想要大包裝","小盒比較好賣","盒數比較少，好搬運"]);
+    const getP=bindPick("pk");$("#decideBtn").onclick=()=>{const p=getP(),r=getReason();if(!p||!r){toast("請選擇包裝和理由");return}L.st.pack=p;logDecision(5,"L5-包裝選擇",P[p].name,r,t0);next()}}},
+  settleStep(()=>({pack:L5.st.pack})),
+  {kind:"choice",flow:6,item:"L5-反思",prompt:"如果每盒改裝 6 台斤（變成 3 倍），要維持總量 12 台斤，需要幾盒？",correct:0,options:[{t:"2 盒"},{t:"3 盒",fb:"6×3 等於 12 嗎？",mis:"NOT-SAME-FACTOR"},{t:"18 盒",fb:"每盒變多，盒數應該變多還是變少？",mis:"BOTH-INCREASE"}],hints:["一個因數乘 3，另一個要怎麼變，積才不變？"],success:"一個因數乘 3、另一個除以 3，積不變：6×2＝12。"}]};
+
+const L6={id:6,year:null,yearLabel:"第 6–10 年",title:"市集銷售與資金決策",concept:"單價、需求、收入、成本與資金",emoji:"🏮",
+ mission:"讀懂價格、需求、庫存和費用之間的關係，經營苗栗茶市集五年。",
+ story:["苗栗茶市集開張了，茶農要決定茶葉單價。","價格板顯示：單價愈高，預估需求愈少。","社區試飲等宣傳活動要付費，可以增加預估需求。","不過，實際售出量不能超過倉庫裡可以賣的茶葉。","賣完後，收入要扣掉營運費、宣傳費和倉儲費，才是利潤。"],
+ init:()=>({year:6,promo:"none",crowd:0}),scene:sceneL6,note:"價格與需求的對應是遊戲模型，不是真實市場數據。",
+ steps:[{kind:"read"},
+  {kind:"sentences",flow:1,item:"L6-關係句",prompt:"哪兩句說出「能賣多少」受什麼影響？（選 2 句）",correct:[1,3],
+   feedback:{0:"這句說要做什麼，還沒說關係。",2:"宣傳會增加需求，但最後能賣多少，還受什麼限制？",4:"利潤是算完售出量之後的事。先找價格、需求、庫存的關係。"},
+   hints:["一句說價格和需求的關係。","另一句說售出量的上限。"],success:"價格影響預估需求；實際售出量還受庫存限制。"},
+  {kind:"match",flow:2,item:"L6-數量對象",prompt:"讀這段資料，配對每個數字。",context:"例：單價 60 元時，預估需求 55 台斤；倉庫的可售庫存只有 40 台斤；社區試飲要花 300 元。",options:["單價","預估需求","可售庫存","宣傳費（成本）","收入"],
+   tokens:[{label:"60 元",answer:"單價"},{label:"55 台斤",answer:"預估需求",fb:"55 台斤是「預估」的還是「真的賣出」的？",mis:"DEMAND-AS-SOLD"},{label:"40 台斤",answer:"可售庫存"},{label:"300 元",answer:"宣傳費（成本）",fb:"這 300 元是收到的錢，還是要付出去的錢？",mis:"COST-AS-REVENUE"}],
+   hints:["看每個數字前面的詞：單價、預估需求、庫存、花費。"],success:"單價、需求、庫存、成本是不同的量，不能全都叫做「錢」或「茶」。"},
+  {kind:"choice",flow:3,item:"L6-判讀變化",prompt:"預估需求 55 台斤，庫存只有 40 台斤，最多能賣出幾台斤？",correct:0,
+   options:[{t:"40 台斤"},{t:"55 台斤",fb:"預估需求是最後真的賣出的數量嗎？倉庫裡有那麼多茶嗎？",mis:"DEMAND-AS-SOLD"},{t:"95 台斤",fb:"需求和庫存要加起來嗎？哪個數量會限制售出？",mis:"ADD-ALL"}],
+   hints:["庫存有多少？需求有多少？哪個數量會限制售出？"],success:"售出量＝需求和庫存中比較小的那一個：min(55, 40)＝40。"},
+  {kind:"fill",flow:4,item:"L6-收入帳本",prompt:"把資料整理成收入帳本。（倉儲費 50 元）",template:"售出量 ＝ min(55, 40) ＝ [[a]] 台斤<br>收入 ＝ 單價 60 × 售出量 [[b]] ＝ [[c]] 元<br>利潤 ＝ 收入 － 宣傳費 300 － 倉儲費 50 ＝ [[d]] 元",answers:{a:40,b:40,c:2400,d:2050},
+   check:v=>v.c===3300?{msg:"你用的是預估需求還是實際售出量？",mis:"DEMAND-AS-SOLD"}:v.d===2400?{msg:"收入就是利潤嗎？還有哪些費用要扣除？",mis:"REVENUE-AS-PROFIT"}:v.d===2100||v.d===2350?{msg:"費用有兩項，都扣掉了嗎？",mis:"MISS-COST"}:null,
+   hints:["收入＝單價×實際售出量。","算出收入後，還有哪些費用需要扣除？"],success:"收入 2400 元，扣掉成本 350 元，利潤 2050 元。"},
+  {kind:"custom",flow:5,render:async(L,st,next)=>{for(let y=6;y<=10;y++){if(S.farm.over)break;await marketYear(L,y)}next()}},
+  {kind:"choice",flow:6,item:"L6-反思",prompt:"回想這五年：單價愈高，收入一定愈高嗎？",correct:1,options:[{t:"一定，因為每台斤賣得比較貴",fb:"單價提高時，預估需求會怎樣？收入＝單價×實際售出量。",mis:"PRICE-ALWAYS-UP"},{t:"不一定，還要看實際售出量"},{t:"一定不會，價格低才賺錢",fb:"低價時需求多，但若庫存不夠，售出量也有上限。",mis:"PRICE-ALWAYS-DOWN"}],hints:["收入＝單價×實際售出量，兩個數都會變。"],success:"收入由單價和實際售出量共同決定，而售出量又受需求和庫存限制。"}]};
+
+async function marketYear(L,y){const f=S.farm;L.st.year=y;await beginYear(y);if(f.over)return;
+  // 1. 配置與採收
+  await new Promise(res=>{const t0=now();stage(L,5,`<h3 class="steptitle">🌱 第 ${y} 年：配置與採收</h3><p>${isDrought(y)?"☀️ 氣象站預告：今年乾旱。":"🌦️ 今年雨量正常。"}可以重新配置 10 塊茶田。</p>${allocationUI(y,f.M)}<div class="btnrow"><button id="harvestBtn">確認配置並採收</button></div>`);
+    bindAllocation(y);$("#harvestBtn").onclick=()=>{const M=+$("#mRange").value;f.M=M;f.G=10-M;logDecision(6,`第${y}年配置`,`M${M}/G${10-M}`,"",t0);res()}});
+  const R=harvestYear(y);
+  // 2. 市集決策
+  const choice=await new Promise(res=>{const t0=now();const sh=shelf();
+    const stockList=f.stock.map(s=>`<li>第 ${s.year} 年採收：${s.qty} 台斤 ${y-s.year+1>=sh?'<b class="neg">⚠️ 今年底到期，賣不完就丟棄</b>':""}</li>`).join("");
+    stage(L,5,`<h3 class="steptitle">🏮 第 ${y} 年：苗栗茶市集</h3><p>今年採收 ${R.yield} 台斤${R.short?'（<span class="neg">水塔不足，微霧田減產</span>）':""}，可售 ${R.sellable} 台斤進倉。</p><div class="rule"><b>📦 倉庫（可售庫存共 ${stockTotal()} 台斤）</b><ul style="margin:4px 0">${stockList}</ul></div>
+     <p class="prompt" style="font-size:16px">1. 選擇單價</p><div class="optgrid">${C.priceBoard.map((p,i)=>`<button class="optcard" data-pr="${i}">${p.price} 元／台斤<small>預估需求 ${p.demand} 台斤</small></button>`).join("")}</div>
+     <p class="prompt" style="font-size:16px">2. 品牌曝光（宣傳）</p><div class="optgrid">${C.promos.map((p,i)=>`<button class="optcard" data-pm="${i}">${p.name}<small>${p.cost} 元，需求 +${p.add} 台斤（假設）</small></button>`).join("")}</div>
+     ${f.cold?'<p class="small">❄️ 已有冷藏倉庫：保存期限多 1 年、倉儲費減半。</p>':`<p class="prompt" style="font-size:16px">3. 設備（選填）</p><button class="optcard" id="coldBtn" data-on="0">❄️ 加購冷藏倉庫：${C.coldCost} 元<small>保存期限多 1 年、倉儲費減半</small></button>`}
+     <p class="prompt" style="font-size:16px">4. 預測：今年市集會「實際賣出」幾台斤？</p><input class="num" id="pred" inputmode="numeric"> 台斤
+     <div id="fb" class="feedback"></div><div class="btnrow"><button id="ledgerBtn" class="secondary">📒 查看今年帳本</button><button id="openBtn">開市！</button></div>`);
+    let pr=null,pm=0;const upd=()=>{L.st.promo=C.promos[pm].id;L.st.crowd=(pr!=null?C.priceBoard[pr].demand:0)+C.promos[pm].add;setScene(L.scene(L.st))};
+    bindPick("pr",v=>{pr=+v;upd()});bindPick("pm",v=>{pm=+v;upd()});$(`[data-pm="0"]`).classList.add("sel");upd();
+    const cb=$("#coldBtn");if(cb)cb.onclick=()=>{cb.dataset.on=cb.dataset.on==="1"?"0":"1";cb.classList.toggle("sel",cb.dataset.on==="1")};
+    $("#ledgerBtn").onclick=()=>modal(`<h3>📒 第 ${y} 年帳本（目前）</h3>${ledgerHTML(S.cur,true)}`,[{t:"關閉"}]);
+    $("#openBtn").onclick=()=>{const pv=$("#pred").value.trim();if(pr==null){toast("請選擇單價");return}if(pv===""){toast("請先預測實際售出量");return}res({pr,pm,cold:cb?cb.dataset.on==="1":false,pred:+pv,t0})}});
+  if(choice.cold){if(await pay(C.coldCost,"設備：冷藏倉庫"))f.cold=true}
+  let promo=C.promos[choice.pm];if(promo.cost&&!(await pay(promo.cost,"宣傳："+promo.name)))promo=C.promos[0];
+  const price=C.priceBoard[choice.pr],demand=price.demand+promo.add,avail=stockTotal(),sold=sell(price.price,demand,promo.name);
+  logDecision(6,`第${y}年市集`,`單價${price.price}／${promo.name}${choice.cold?"／冷藏倉庫":""}`,"",choice.t0);
+  const okPred=choice.pred===sold,mis=okPred?"":(choice.pred===demand&&demand>avail)?"DEMAND-AS-SOLD":(choice.pred===avail&&avail>demand)?"STOCK-AS-SOLD":"SOLD-PREDICT";
+  S.evidence.push({phase:"game",level:6,step:FLOW[4],item:`L6-第${y}年售出量預測`,first_correct:okPred,solved:okPred,attempts:1,hints:0,time_sec:+((now()-choice.t0)/1000).toFixed(1),answers:`預測${choice.pred}／實際${sold}`,misconception:mis,reason:""});
+  // 3. 銷售結果
+  await new Promise(res=>{L.st.crowd=sold;setScene(L.scene(L.st));
+    stage(L,6,`<h3 class="steptitle">🧾 第 ${y} 年銷售結果</h3><div class="eq" style="font-size:17px;line-height:1.9">預估需求 ＝ ${price.demand}（單價 ${price.price} 元）＋ ${promo.add}（${promo.name}）＝ <b>${demand}</b> 台斤<br>可售庫存 ＝ <b>${avail}</b> 台斤<br>實際售出 ＝ min(${demand}, ${avail}) ＝ <b>${sold}</b> 台斤<br>市集收入 ＝ ${price.price} × ${sold} ＝ <b>${price.price*sold}</b> 元</div><p class="feedback">${okPred?"✅ 你的預測正確！":mis==="DEMAND-AS-SOLD"?`🔍 你預測 ${choice.pred} 台斤，這是預估需求。庫存只有 ${avail} 台斤，最多只能賣 ${avail} 台斤。`:mis==="STOCK-AS-SOLD"?`🔍 你預測 ${choice.pred} 台斤，這是庫存量。但顧客只想買 ${demand} 台斤。`:`🔍 你預測 ${choice.pred} 台斤。實際售出要比較需求和庫存，取比較小的那一個。`}</p>${demand>avail?`<p class="small">需求比庫存多 ${demand-avail} 台斤：今年茶葉不夠賣。</p>`:`<p class="small">還剩 ${avail-sold} 台斤沒賣出，會留在倉庫並計算倉儲費（過期的會丟棄）。</p>`}<div class="btnrow"><button id="nextBtn">年度結算 ➜</button></div>`);$("#nextBtn").onclick=res});
+  await endOfYear(y);
+  await new Promise(res=>{stage(L,6,`<h3 class="steptitle">📊 第 ${y} 年結算</h3>${f.over?`<p class="neg">${esc(f.overReason)}</p>`:""}${ledgerHTML(R)}${y===10&&!f.over?`<p class="small">第 10 年結算完成，借款${f.loan.outstanding?`<b class="neg">尚未還清（${f.loan.outstanding} 元）</b>`:"已結清"}。</p>`:""}<div class="btnrow"><button id="nextBtn">${y<10&&!f.over?"進入下一年 ➜":"前往十年回顧 ➜"}</button></div>`);$("#nextBtn").onclick=res})}
+
+/* ---------------- 第七關：十年回顧 ---------------- */
+function yearsData(){const ys=S.farm.years;return Array.from({length:10},(_,i)=>ys.find(r=>r.year===i+1)||null)}
+function lineChart(title,unit,values,color){const W=300,H=165,p={l:42,r:10,t:24,b:24},vs=values.filter(v=>v!=null);let mn=vs.length?Math.min(0,...vs):0,mx=vs.length?Math.max(1,...vs):1;if(mx===mn)mx=mn+1;
+  const x=i=>p.l+(W-p.l-p.r)*i/9,y=v=>p.t+(H-p.t-p.b)*(1-(v-mn)/(mx-mn));let bands="",pts=[],dots="";
+  for(let i=0;i<10;i++){if(isDrought(i+1))bands+=`<rect x="${x(i)-11}" y="${p.t}" width="22" height="${H-p.t-p.b}" fill="#ffe7c2" opacity=".7"/>`;const v=values[i];if(v!=null){pts.push(`${x(i)},${y(v)}`);dots+=`<circle cx="${x(i)}" cy="${y(v)}" r="3.5" fill="${color}"><title>第${i+1}年：${v} ${unit}</title></circle>`}}
+  const xl=Array.from({length:10},(_,i)=>`<text x="${x(i)}" y="${H-8}" font-size="10" text-anchor="middle" fill="#496171">${i+1}</text>`).join("");
+  return `<svg viewBox="0 0 ${W} ${H}" class="chart" role="img" aria-label="${title}">${bands}<text x="8" y="16" font-size="13" font-weight="800" fill="#173149">${title}（${unit}）</text><line x1="${p.l}" y1="${p.t}" x2="${p.l}" y2="${H-p.b}" stroke="#9fb3bf"/><line x1="${p.l}" y1="${y(Math.max(mn,0))}" x2="${W-p.r}" y2="${y(Math.max(mn,0))}" stroke="#9fb3bf"/><text x="${p.l-4}" y="${y(mx)+4}" font-size="10" text-anchor="end" fill="#496171">${mx}</text><text x="${p.l-4}" y="${y(mn)+4}" font-size="10" text-anchor="end" fill="#496171">${mn}</text><polyline points="${pts.join(" ")}" fill="none" stroke="${color}" stroke-width="2.5"/>${dots}${xl}</svg>`}
+function reviewBoard(){const d=yearsData(),cell=(r,k,fmt)=>r?(fmt?fmt(r):r[k]??"—"):"—";
+  return `<div class="charts">${lineChart("水塔餘量","單位水",d.map(r=>r?r.tank:null),"#2f7fc1")}${lineChart("採收量","台斤",d.map(r=>r?r.yield:null),"#3d8a3a")}${lineChart("售出量（市集＋訂單）","台斤",d.map(r=>r?r.sold+r.orderSold:null),"#d07a1f")}${lineChart("年底現金","元",d.map(r=>r?r.cash:null),"#7b4fb0")}</div><p class="small">橘色底＝乾旱年（第 ${C.droughtYears.join("、")} 年）。四張圖各自有座標軸，不要直接比較高度。</p>
+   <div class="yeartable"><table><tr><th>年</th><th>配置M/G</th><th>水塔</th><th>採收</th><th>可售</th><th>需求</th><th>售出</th><th>過期</th><th>收入</th><th>成本</th><th>利潤</th><th>現金</th><th>庫存</th></tr>${d.map((r,i)=>`<tr data-yr="${i+1}"><td>${i+1}${isDrought(i+1)?"☀️":""}</td>${r?`<td>${r.M}/${r.G}</td><td class="${r.tank<0?"neg":""}">${r.tank}</td><td>${r.yield}</td><td>${r.sellable}</td><td>${r.demand??"—"}</td><td>${r.sold+r.orderSold}</td><td>${r.expired}</td><td>${sum(r.revenue)}</td><td>${sum(r.costs)}</td><td class="${sum(r.revenue)-sum(r.costs)<0?"neg":"pos"}">${sum(r.revenue)-sum(r.costs)}</td><td>${r.cash}</td><td>${cell(r,"stockEnd")}</td>`:`<td colspan="12">（未經營）</td>`}</tr>`).join("")}</table></div><div id="yearDetail" class="small" style="margin-top:6px">點選表格中的一年，可以重看當年的決策。</div>`}
+function bindYearDetail(){$$("[data-yr]").forEach(tr=>tr.onclick=()=>{const r=S.farm.years.find(x=>x.year===+tr.dataset.yr);$("#yearDetail").innerHTML=r?`<b>第 ${r.year} 年${r.drought?"（乾旱）":""}的決策：</b><br>${r.decisions.length?r.decisions.map(esc).join("<br>"):"（自動經營）"}`:"這一年沒有經營。"})}
+function goalMet(){const f=S.farm;return !f.over&&f.years.length===10&&!f.loan.outstanding&&f.cash>=C.winCash}
+const L7={id:7,year:null,yearLabel:"回顧第 1–10 年",title:"十年成果回顧與模型檢查",concept:"綜合四種不變與模型檢查",emoji:"📔",
+ mission:"回顧十年資料，說明你的經營策略是否達成目標，並檢查模型的限制。",story:[],init:()=>({}),scene:sceneL7,
+ steps:[
+  {kind:"custom",flow:0,render(L,st,next){const f=S.farm,t0=now();stage(L,0,`<h3 class="steptitle">📖 閱讀十年農事日誌</h3><div class="mission">🎯 目標：第 10 年結算後現金至少 ${C.winCash} 元，而且借款全部還清。</div>${f.over?`<p class="neg">⚠️ ${esc(f.overReason)}</p>`:""}${reviewBoard()}<div class="btnrow"><button id="nextBtn">我看完了 ➜</button></div>`);bindYearDetail();$("#nextBtn").onclick=()=>{S.evidence.push({phase:"game",level:7,step:FLOW[0],item:"L7-閱讀十年資料",first_correct:"",solved:true,attempts:0,hints:0,time_sec:+((now()-t0)/1000).toFixed(1),answers:"",misconception:"",reason:""});next()}}},
+  {kind:"custom",flow:1,item:"L7-結論與證據",render(L,st,next){const met=goalMet(),f=S.farm;
+    stage(L,1,`<h3 class="steptitle">🔎 找出支持結論的資料</h3><p class="prompt">1. 你的茶園有沒有達成目標？</p><div class="answers"><button data-cc="yes">有達成</button><button data-cc="no">沒有達成</button></div><p class="prompt">2. 點選 1～3 個最能支持你結論的年度。</p><div class="chips">${Array.from({length:10},(_,i)=>`<button class="chip" data-ey="${i+1}">第 ${i+1} 年</button>`).join("")}</div><p class="prompt">3. 你主要看哪一項資料？</p><div class="chips">${["年底現金","借款紀錄","售出量","水塔餘量","採收量","過期茶葉"].map(t=>`<button class="chip" data-ek="${t}">${t}</button>`).join("")}</div><details style="margin-top:8px"><summary>再看一次資料</summary>${reviewBoard()}</details><div id="fb" class="feedback"></div><div id="hintArea"></div><div class="btnrow" id="actions"><button class="secondary" id="hintBtn">💡 問問 AI 茶農助手</button><button id="checkBtn">確認</button></div>`);bindYearDetail();
+    const tr=makeTracker(7,1,st.item);bindHints(tr,["目標有兩個條件：現金和借款。","第 10 年的年底現金是多少？","最後還有沒有待還的借款？"]);
+    const getC=bindPick("cc");const years=new Set();let key="";
+    $$("[data-ey]").forEach(b=>b.onclick=()=>{const y=+b.dataset.ey;if(years.has(y))years.delete(y);else if(years.size<3)years.add(y);else{toast("最多選 3 年");return}b.classList.toggle("sel",years.has(y))});
+    $$("[data-ek]").forEach(b=>b.onclick=()=>{key=b.dataset.ek;$$("[data-ek]").forEach(x=>x.classList.toggle("sel",x===b))});
+    $("#checkBtn").onclick=()=>{const c=getC();if(!c||!years.size||!key){toast("請完成三個小題");return}const ok=(c==="yes")===met;const ans=`結論:${c==="yes"?"達成":"未達成"}；年度:${[...years].join("、")}；資料:${key}`;tr.attempt(ans,ok,ok?"":"CONCLUSION-DATA");
+     const truth=`第 10 年${f.years.length===10?`年底現金 ${f.cash} 元`:"沒有完成經營"}，目標是 ${C.winCash} 元；借款${f.loan.outstanding?"尚未還清":"沒有欠款"}。`;
+     if(ok)finishStep(tr,true,`✅ 結論和資料一致：${truth}`,next,{reason:ans});else if(tr.attempts>=MAX_TRIES)finishStep(tr,false,`💡 我們一起看：${truth}所以${met?"有":"沒有"}達成目標。`,next,{reason:ans});else retry("你的結論和資料對得上嗎？看第 10 年的現金和借款紀錄。")}}},
+  {kind:"match",flow:2,item:"L7-圖表單位",prompt:"辨認圖表的變數和單位：每個變數的單位是什麼？",options:["台斤","元","單位水","年"],
+   tokens:[{label:"採收量",answer:"台斤"},{label:"年底現金",answer:"元",mis:"UNIT-CONFUSE"},{label:"水塔餘量",answer:"單位水"},{label:"橫軸",answer:"年"}],hints:["看每張圖標題後面括號裡的字。"],success:"讀圖前先確認變數和單位，才不會誤讀。"},
+  {kind:"choice",flow:3,item:"L7-庫存判讀",prompt:"如果最後幾年庫存一直增加，代表茶葉都賣得很好嗎？",correct:1,options:[{t:"是，庫存多代表生意好",fb:"庫存是「還沒賣掉」的茶。庫存增加時，售出量和需求是怎樣？",mis:"STOCK-AS-SALES"},{t:"不一定，還要看售出量、需求和過期量"},{t:"是，因為採收量也增加",fb:"採收量是種出來的，售出量才是賣出去的。",mis:"YIELD-AS-SALES"}],hints:["庫存、售出量、採收量各代表什麼？"],success:"產量、庫存、售出量是不同的指標，要一起看。"},
+  {kind:"match",flow:4,item:"L7-四種不變",prompt:"每一關練習的是哪一種數學關係？",options:["和不變","差的變化（差不變的條件）","商不變","積不變"],
+   tokens:[{label:"第一關 十格茶田",answer:"和不變"},{label:"第二關 雨後水量",answer:"差的變化（差不變的條件）"},{label:"第四關 平均分裝",answer:"商不變",mis:"PROD-QUOT-CONFUSE"},{label:"第五關 改換包裝",answer:"積不變",mis:"PROD-QUOT-CONFUSE"}],hints:["分裝用的是除法，包裝總重用的是乘法。"],success:"四種關係：和、差、積、商在什麼條件下不變。"},
+  {kind:"choice",flow:5,item:"L7-規則與資料",prompt:"下面哪一項是「遊戲規則」，不是你經營出來的資料？",correct:0,options:()=>{const r=S.farm.years[S.farm.years.length-1];return[{t:`每塊微霧田一年用 ${C.mistWater} 單位水`},{t:r?`第 ${r.year} 年你賣出 ${r.sold+r.orderSold} 台斤`:"你某一年賣出的台斤數",fb:"這是你經營後產生的資料。",mis:"DATA-AS-RULE"},{t:r?`第 ${r.year} 年底現金 ${r.cash} 元`:"你某一年的年底現金",fb:"這是你經營後產生的資料。",mis:"DATA-AS-RULE"}]},hints:["規則是事先設定好的；資料是你做決定後才出現的。"],success:"規則是模型的假設；換一個真實茶園，數字可能完全不同。"},
+  {kind:"custom",flow:6,item:"L7-反思",render(L,st,next){const t0=now();const opts=["茶田配置","市集單價","宣傳方式","製茶調整","包裝方式","借款時機","庫存與冷藏"];const lim=["颱風與病蟲害","真實市場價格會變動","不同茶種與品質","人力與時間成本","天氣不只乾旱與正常兩種"];
+    stage(L,6,`<h3 class="steptitle">🪞 反思與下一輪策略</h3><p class="prompt">1. 如果再玩一次，你最想改變哪一項決策？</p><div class="chips">${opts.map(o=>`<button class="chip" data-ch="${o}">${o}</button>`).join("")}</div><p class="prompt">2. 為什麼？請用資料說明（例如：第幾年、多少台斤、多少元）。</p><textarea id="why" maxlength="400" placeholder="例如：第 7 年乾旱時微霧田太多，水塔不足，採收量變少……"></textarea><p class="prompt">3. 這個模型有哪些情況沒有放進遊戲？（可複選）</p><div class="chips">${lim.map(o=>`<button class="chip" data-lm="${o}">${o}</button>`).join("")}</div><div id="fb" class="feedback"></div><div class="btnrow"><button id="doneBtn">完成回顧</button></div>`);
+    let ch="";const lm=new Set();$$("[data-ch]").forEach(b=>b.onclick=()=>{ch=b.dataset.ch;$$("[data-ch]").forEach(x=>x.classList.toggle("sel",x===b))});$$("[data-lm]").forEach(b=>b.onclick=()=>{const v=b.dataset.lm;lm.has(v)?lm.delete(v):lm.add(v);b.classList.toggle("sel",lm.has(v))});
+    $("#doneBtn").onclick=()=>{const why=$("#why").value.trim();if(!ch||why.length<6){toast("請選擇一項決策，並寫下理由");return}S.reflection={change:ch,reason:why,limits:[...lm].join("、"),usesNumber:/\d/.test(why)};S.evidence.push({phase:"game",level:7,step:FLOW[6],item:"L7-下一輪策略",first_correct:"",solved:true,attempts:1,hints:0,time_sec:+((now()-t0)/1000).toFixed(1),answers:ch,misconception:"",reason:why});next()}}}]};
+const LEVELS=[L1,L2,L3,L4,L5,L6,L7];
+
+function titlesEarned(){const f=S.farm,ys=f.years,out=[];
+  if(goalMet())out.push(["🥇 金牌智慧茶農",`第 10 年現金 ${f.cash} 元，達到 ${C.winCash} 元目標，借款已還清。`]);
+  const shortY=ys.filter(r=>r.tank<0).map(r=>r.year);if(ys.length&&!shortY.length)out.push(["💧 水資源守護者",`經營的 ${ys.length} 年中，水塔都沒有不足（含乾旱年）。`]);
+  const mk=ys.filter(r=>r.year>=6&&r.demand!=null);if(mk.length){const tot=mk.reduce((a,r)=>a+r.sold*r.price,0);out.push(["🏮 市集經營者",`第 6–${mk[mk.length-1].year} 年市集收入共 ${tot} 元，平均每年賣出 ${Math.round(mk.reduce((a,r)=>a+r.sold,0)/mk.length)} 台斤。`])}
+  const exp=ys.reduce((a,r)=>a+r.expired,0);if(ys.length>=10&&exp===0)out.push(["📦 庫存管理高手","十年內沒有茶葉因過期被丟棄。"]);
+  if(!f.loan.used&&!f.over)out.push(["🏦 穩健理財",`整局沒有借款，靠自己的現金經營。`]);else if(f.loan.used&&!f.loan.outstanding&&!f.over)out.push(["🏦 守信用的茶農",`第 ${f.loan.year} 年借款 ${C.loanAmount} 元，並準時還清 ${C.loanRepay} 元。`]);
+  const g=S.evidence.filter(e=>typeof e.first_correct==="boolean"),fc=g.filter(e=>e.first_correct).length;out.push(["📘 關係句偵探",`遊戲中 ${g.length} 個判讀任務，第一次就答對 ${fc} 個；使用提示 ${S.hintsTotal} 次。`]);
+  return out}
+
+/* ---------------- 流程控制 ---------------- */
+const PARAMS=new URLSearchParams(location.search);
+function start(){S={seat:"",group:"",started:now(),farm:newFarm(),cur:null,evidence:[],hintsTotal:0,preAnswers:[],postAnswers:[],preScore:0,postScore:0,survey:[],reflection:null,levelId:0};hud();renderSeat()}
+function renderSeat(){card(`<div class="avatar">🍵</div><h1>苗栗茶園物語</h1><h2 style="margin-top:0">AI 智慧茶農大作戰</h2><p>你是苗栗山城的小茶農。讀懂故事裡的「關係句」，用數學經營十年茶園！</p><p><label>座號（或代碼）　<input id="seat" maxlength="12" placeholder="例如：12" style="width:130px"></label></p><p><label>組別（選填）　<input id="group" maxlength="20" placeholder="例如：第 2 組" style="width:150px"></label></p><p class="small">流程：前測 16 題 → 七關茶園（第 1–10 年）→ 後測 16 題 → 問卷 12 題（約 45–60 分鐘）<br>每一關：閱讀情境 → 找出關係句 → 確認數量對象 → 判讀變化 → 用圖或算式表示 → 做茶園決策 → 查看結果並反思</p><div class="btnrow"><button id="begin">開始</button></div><p class="small">遊戲中的水分、產量、價格、成本都是模擬數字，不等於真實農業或市場數據。</p>`);
+  $("#begin").onclick=()=>{const seat=$("#seat").value.trim();if(!seat){toast("請先輸入座號喔！");return}S.seat=seat;S.group=$("#group").value.trim();main()}}
+async function main(){const skipTests=PARAMS.get("skip")==="tests",startAt=Math.max(1,Math.min(7,+(PARAMS.get("start")||1)));
+  if(!skipTests&&startAt===1)await runTest("pre");
+  if(startAt>1)await simulateTo(startAt);
+  for(let i=startAt-1;i<LEVELS.length;i++)await playLevel(LEVELS[i]);
+  await finalResults();
+  if(!skipTests){await runTest("post");await runSurvey()}
+  finish()}
+async function simulateTo(n){// 老師預覽用：以預設決策自動跑完前面的年份
+  const lastYear=n>=7?10:n===6?5:n-1;for(let y=1;y<=lastYear;y++){await beginYear(y);if(y===2)S.farm.newField="cover";if(y===1){S.farm.M=6;S.farm.G=4}await autoYear(y,y===5?{pack:"big"}:{})}}
+async function playLevel(L){L.st=L.init?L.init():{};
+  await new Promise(res=>{card(`<div class="avatar">${L.emoji}</div><h2>第 ${L.id} 關｜${esc(L.title)}</h2><p class="badge">${L.yearLabel||"茶園經營第 "+L.year+" 年"}</p><p class="badge">數學概念：${esc(L.concept)}</p><p>${esc(L.mission)}</p>${S.farm.over&&L.id<7?'<p class="small">（經營已結束，本關以練習模式進行）</p>':""}<div class="btnrow"><button id="go">開始挑戰</button></div>`);$("#go").onclick=res});
+  if(L.year)await beginYear(L.year);
+  for(const st of L.steps)await runStep(L,st)}
+async function finalResults(){const t=titlesEarned();sound("win");await new Promise(res=>{card(`<div class="avatar">${goalMet()?"🏆":"🌱"}</div><h1>${goalMet()?"十年經營成功！":"十年經營回顧完成"}</h1><p>${goalMet()?"你達成了經營目標。":"這次沒有達成經營目標，但你已經找到下一輪可以改進的地方。"}</p><div>${t.map(([n,e])=>`<div class="title-card"><b>${n}</b><br><span class="small">依據：${esc(e)}</span></div>`).join("")}</div><div class="btnrow"><button id="go">${PARAMS.get("skip")==="tests"?"完成":"進入後測"} ➜</button></div>`);$("#go").onclick=res})}
+async function runTest(which){const arr=which==="pre"?PRETEST:POSTTEST;
+  await new Promise(res=>{card(`<div class="avatar">${which==="pre"?"🌱":"🌳"}</div><h2>${which==="pre"?"前測":"後測"}（${arr.length} 題）</h2><p>${which==="pre"?"先看看你現在會多少。":"新的情境：社區儲水計畫。用你在茶園學到的方法試試看！"}</p><p class="small">作答時沒有提示，也不會顯示對錯。慢慢讀，選出最適合的答案。</p><div class="btnrow"><button id="go">開始作答</button></div>`);$("#go").onclick=res});
+  for(let i=0;i<arr.length;i++){const q=arr[i],t0=now();await new Promise(res=>{card(`<h2>${which==="pre"?"🌱 前測":"🌳 後測"}</h2>${progress("題目",i+1,arr.length)}<div class="storybox">${esc(q.story)}</div><p class="prompt">${esc(q.q)}</p><div class="answers" style="text-align:left">${q.a.map((a,j)=>`<button data-i="${j}">${esc(a)}</button>`).join("")}</div>`);
+    $$("[data-i]").forEach(b=>b.onclick=()=>{const p=+b.dataset.i;(which==="pre"?S.preAnswers:S.postAnswers).push({index:i+1,concept:q.concept,ability:q.ability,correct:p===q.c,pick:p,answer:q.a[p],time_sec:+((now()-t0)/1000).toFixed(1)});sound("tap");res()})})}
+  const arrA=which==="pre"?S.preAnswers:S.postAnswers;if(which==="pre")S.preScore=arrA.filter(x=>x.correct).length;else S.postScore=arrA.filter(x=>x.correct).length}
+function runSurvey(){return new Promise(res=>{S.survey=Array(SURVEY.length).fill(0);card(`<h2>📝 學習感受小問卷</h2><p class="small">1 非常不同意・2 不同意・3 普通・4 同意・5 非常同意</p><div>${SURVEY.map((s,i)=>`<div class="surveyrow"><span>${i+1}. ${esc(s)}</span><div class="likert" data-q="${i}">${[1,2,3,4,5].map(n=>`<button data-v="${n}" aria-label="${n} 分">${n}</button>`).join("")}</div></div>`).join("")}</div><div class="btnrow"><button id="surveyDone">完成問卷</button></div>`);
+  $$(".likert").forEach(g=>g.querySelectorAll("button").forEach(b=>b.onclick=()=>{S.survey[+g.dataset.q]=+b.dataset.v;g.querySelectorAll("button").forEach(x=>x.classList.toggle("sel",x===b))}));
+  $("#surveyDone").onclick=()=>{const n=S.survey.filter(Boolean).length;if(n<SURVEY.length){toast(`還有 ${SURVEY.length-n} 題尚未作答喔！`);return}res()}})}
+
+/* ---------------- 資料匯出 ---------------- */
+function flattened(){const f=S.farm,graded=S.evidence.filter(e=>typeof e.first_correct==="boolean"),fc=graded.filter(e=>e.first_correct).length,N=PRETEST.length;
+  const row={student_seat:S.seat,group:S.group,game_version:"苗栗茶園物語7關版",pretest_score:S.preScore,posttest_score:S.postScore,test_max:N,
+   gain_g:S.preScore===N?"":((S.postScore-S.preScore)/(N-S.preScore)).toFixed(2),
+   game_graded_items:graded.length,game_first_correct:fc,game_first_correct_rate:graded.length?(fc/graded.length).toFixed(2):"",hints_used:S.hintsTotal,
+   final_cash:f.cash,goal_met:goalMet(),years_completed:f.years.length,game_over:f.over,game_over_reason:f.overReason,loan_used:f.loan.used,loan_year:f.loan.year??"",loan_outstanding:f.loan.outstanding,
+   total_play_time_sec:Math.round((now()-S.started)/1000),reflection_change:S.reflection?.change||"",reflection_reason:S.reflection?.reason||"",reflection_uses_data:S.reflection?.usesNumber??"",model_limits:S.reflection?.limits||""};
+  for(const [ph,arr] of [["pre",S.preAnswers],["post",S.postAnswers]]){for(const c in CONCEPTS)row[`${ph}_${c}`]=arr.filter(a=>a.concept===c&&a.correct).length;for(const a in ABILITIES)row[`${ph}_${a}`]=arr.filter(x=>x.ability===a&&x.correct).length}
+  for(let l=1;l<=7;l++){const e=S.evidence.filter(x=>x.level===l),g=e.filter(x=>typeof x.first_correct==="boolean");row[`L${l}_first_correct`]=`${g.filter(x=>x.first_correct).length}/${g.length}`;row[`L${l}_hints`]=e.reduce((a,x)=>a+(x.hints||0),0);row[`L${l}_time_sec`]=Math.round(e.reduce((a,x)=>a+(+x.time_sec||0),0))}
+  S.survey.forEach((v,i)=>row[`survey_${i+1}`]=v);
+  for(const [ph,arr] of [["pre",S.preAnswers],["post",S.postAnswers]])arr.forEach(a=>{const n=String(a.index).padStart(2,"0");row[`${ph}_q${n}_correct`]=a.correct;row[`${ph}_q${n}_time_sec`]=a.time_sec});
+  const mis={};graded.filter(e=>e.misconception).forEach(e=>mis[e.misconception]=(mis[e.misconception]||0)+1);row.misconceptions=Object.entries(mis).map(([k,v])=>`${k}:${v}`).join("；");
+  row.years_json=JSON.stringify(f.years.map(r=>({year:r.year,M:r.M,G:r.G,tank:r.tank,yield:r.yield,sellable:r.sellable,price:r.price,promo:r.promo,demand:r.demand,sold:r.sold,orderSold:r.orderSold,expired:r.expired,revenue:sum(r.revenue),cost:sum(r.costs),cash:r.cash,stockEnd:r.stockEnd,loanIn:r.loanIn,loanRepaid:r.loanRepaid})));
+  row.evidence_json=JSON.stringify(S.evidence);row.pretest_json=JSON.stringify(S.preAnswers);row.posttest_json=JSON.stringify(S.postAnswers);row.timestamp=new Date().toISOString();return row}
+function csvFor(row){const keys=Object.keys(row),q=v=>'"'+String(v??"").replaceAll('"','""')+'"';return"﻿"+keys.map(q).join(",")+"\r\n"+keys.map(k=>q(row[k])).join(",")}
+async function finish(){const row=flattened(),csv=csvFor(row);let backend="尚未設定 Apps Script 網址；可下載 CSV 交給老師。";
+  if(APPS_SCRIPT_URL){try{await fetch(APPS_SCRIPT_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(row)});backend="已送出後台請求（請老師到試算表確認）。"}catch(e){backend="送出失敗，請下載 CSV 留存。"}}
+  const N=PRETEST.length;card(`<div class="avatar">🎉</div><h1>任務完成！</h1><p>謝謝 <b>${esc(S.seat)}</b> 號小茶農。</p><p><span class="badge">前測 ${S.preScore}/${N}</span><span class="badge">後測 ${S.postScore}/${N}</span><span class="badge">遊戲第一次答對 ${row.game_first_correct}/${row.game_graded_items}</span><span class="badge">提示 ${S.hintsTotal} 次</span><span class="badge">第 10 年現金 ${S.farm.cash} 元</span></p><p class="small">${esc(backend)}</p><div class="btnrow"><button class="mint" id="download">下載 CSV</button><button class="secondary" id="again">再玩一次</button></div>`);
+  $("#download").onclick=()=>{const blob=new Blob([csv],{type:"text/csv;charset=utf-8"}),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=`茶園物語_${S.seat}_${new Date().toISOString().slice(0,10)}.csv`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
+  $("#again").onclick=()=>{if(confirm("確定要重新開始嗎？這次的資料請先下載 CSV。"))start()}}
+
+$("#soundBtn").onclick=e=>{audioOn=!audioOn;e.currentTarget.textContent=audioOn?"🔊":"🔇"};
+window.addEventListener("beforeunload",e=>{if(S&&S.seat&&S.evidence.length){e.preventDefault();e.returnValue=""}});
+start();
+</script>
+</body>
+</html>

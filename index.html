@@ -3,44 +3,51 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="小小夢魔：生活理財投資教育遊戲" />
-  <title>小小夢魔｜理財投資夜航</title>
+  <meta name="description" content="月光市集：在夢境市集裡練習四則運算多步驟文字題。" />
+  <title>月光市集｜小小夢魔數學夜航</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
   <div class="game-shell">
+    <div class="sky" aria-hidden="true"><div class="moon"></div><div class="stars"></div><div class="ridge ridge-back"></div><div class="ridge ridge-front"></div></div>
     <header class="topbar">
-      <div class="brand"><span class="brand-mark">✦</span><div><strong>小小夢魔</strong><small>理財投資夜航</small></div></div>
-      <div class="hud"><span class="hud-pill"><i>◆</i> 得分 <b id="score">0</b></span><span class="hud-pill"><i>🔑</i> KEY <b id="keys">0 / 2</b></span></div>
+      <a class="brand" href="#" aria-label="月光市集首頁"><span class="brand-mark">✦</span><span><strong>小小夢魔</strong><small>月光市集 · 數學夜航</small></span></a>
+      <div class="hud"><span class="hud-pill"><i>✧</i> 星光 <b id="score">0</b></span><span class="hud-pill"><i>◇</i> 四則運算任務</span></div>
     </header>
-
-    <main id="app">
-      <section id="start-screen" class="screen active">
-        <div class="moon"></div><div class="stars"></div>
-        <div class="start-content">
-          <p class="eyebrow">DREAMY FINANCE ACADEMY · 01</p>
-          <h1>小小夢魔<span>的理財夜航</span></h1>
-          <p class="lead">今晚，夢魔要穿越兩座迷霧房間。<br/>學會讓零用錢去對的地方，找回兩把閃亮的 KEY！</p>
-          <button class="primary" id="start-btn">開始夜航 <span>→</span></button>
-          <div class="learn-row"><span>✦</span> 生活理財投資 · 適合小學生 · 2 個互動單元</div>
+    <main>
+      <section id="start-screen" class="screen active start-screen">
+        <div class="intro">
+          <p class="eyebrow">A LITTLE DREAM MARKET</p>
+          <h1>月光<span>市集</span></h1>
+          <p class="lead">夜市的燈快熄了！幫小夢魔算好購物順序，<br class="desktop-only">用聰明的每一步，點亮回家的星光。</p>
+          <div class="mode-card"><p class="mode-label">選擇今晚的旅程</p><div class="mode-actions"><button id="short-mode" class="primary">快速逛一攤 <small>3–6 分鐘</small><span>→</span></button><button id="full-mode" class="secondary">完整夜市 <small>10–15 分鐘</small><span>✦</span></button></div></div>
+          <p class="learn-row">✦ 四則運算 · 多步驟文字題 · 可以使用提示</p>
         </div>
-        <div class="silhouette city"></div><div class="little-hero">●<span>▾</span></div>
+        <div class="market-scene" aria-hidden="true"><div class="market-sign">MOON<br><b>MARKET</b></div><div class="stall stall-one"><div class="awning"></div><div class="counter"></div><div class="fruit fruit-a">✦</div><div class="fruit fruit-b">✧</div><div class="stall-label">星塵果</div></div><div class="stall stall-two"><div class="awning awning-gold"></div><div class="counter"></div><div class="lantern-prop">☼</div><div class="stall-label">月燈</div></div><div class="hero"><div class="hero-head"></div><div class="hero-body"></div><div class="hero-scarf"></div></div><div class="ground"></div></div>
       </section>
 
-      <section id="level-screen" class="screen">
-        <div class="scene scene-one"><div class="scene-glow"></div><div class="window"><span></span></div><div class="shelf"></div><div class="lantern">✦</div></div>
-        <div class="level-intro"><p class="eyebrow" id="level-kicker">DREAM ROOM · 01</p><h2 id="level-title">零用錢的第一個家</h2><p id="level-desc">每一枚硬幣，都可以替未來點亮一盞燈。</p><button class="primary" id="enter-btn">進入互動單元 <span>→</span></button></div>
-      </section>
-
-      <section id="quiz-screen" class="screen">
-        <div class="quiz-wrap"><div class="quiz-top"><span class="chapter" id="quiz-chapter">互動單元 01 / 02</span><span id="progress-label">準備好了嗎？</span></div><div class="progress"><span id="progress-bar"></span></div>
-          <article class="card" id="quiz-card"><div class="card-icon" id="quiz-icon">☾</div><p class="eyebrow" id="quiz-eyebrow">小小選擇，大大未來</p><h2 id="question"></h2><p class="question-note" id="question-note"></p><div id="answers" class="answers"></div><div id="feedback" class="feedback"></div><button class="primary next-btn" id="next-btn">確認選擇 <span>→</span></button></article>
+      <section id="market-screen" class="screen play-screen">
+        <div class="play-layout">
+          <div class="play-scene" aria-hidden="true"><div class="scene-moon"></div><div class="scene-stall"><div class="scene-awning"></div><div class="scene-counter"></div><div class="scene-props"><span>✦</span><span>✧</span><span>☼</span></div><div class="scene-plaque">月光雜貨舖</div></div><div class="scene-hero"><div class="hero-head"></div><div class="hero-body"></div><div class="hero-scarf"></div></div><div class="key-pedestal"><span>◇</span><small>KEY</small></div><div class="scene-ground"></div></div>
+          <article class="task-panel">
+            <div class="task-top"><span id="step-tag" class="chapter">攤位 1 / 1 · 解題步驟 1 / 2</span><span class="wallet">月光幣 <b id="wallet-count">120</b></span></div>
+            <div class="progress"><span id="step-progress"></span></div>
+            <p class="eyebrow">今晚的委託</p><p id="problem-text" class="problem-text">你有 120 枚月光幣。先買 2 份星塵果，每份 18 枚，再買 1 盞月燈，要 32 枚。最後剩下幾枚？</p>
+            <div class="step-card"><span class="step-number" id="step-number">STEP 01</span><h2 id="step-title"></h2><p id="step-prompt" class="step-prompt"></p><div class="equation" id="equation"></div>
+              <div id="operation-row" class="operation-row" aria-label="選擇運算"></div>
+              <div class="answer-row"><label class="sr-only" for="answer-input">輸入答案</label><input id="answer-input" type="number" inputmode="numeric" placeholder="輸入答案" disabled><button id="submit-answer" class="primary compact" disabled>確認</button></div>
+              <p id="step-feedback" class="feedback" aria-live="polite">先選一個運算符號，再輸入答案。</p>
+              <p id="hint-text" class="hint-text" hidden></p>
+              <div class="task-actions"><button id="hint-btn" class="text-button">需要一點提示？</button><button id="continue-btn" class="primary compact" hidden>完成第一步 →</button></div>
+            </div>
+            <div class="process-foot"><span>◇ 解題過程會被記錄，幫助你看見自己的進步</span><span id="step-events">已記錄 2 個學習歷程</span></div>
+          </article>
         </div>
       </section>
 
-      <section id="result-screen" class="screen"><div class="result-orb">✦</div><p class="eyebrow">NIGHT JOURNEY COMPLETE</p><h2>你找回了所有 KEY！</h2><p class="result-lead">夢境的霧散開了。每一次聰明的選擇，<br/>都讓未來的自己更有力量。</p><div class="result-grid"><div class="result-stat"><small>本次得分</small><strong id="final-score">0</strong><span>/ 100</span></div><div class="result-stat"><small>收集 KEY</small><strong id="final-keys">2</strong><span>/ 2</span></div></div><div class="growth"><div class="growth-head"><span>你的理財進步成果</span><b id="growth-level">理財小星探</b></div><div class="meter"><span id="growth-meter"></span></div><p id="growth-copy">你已經學會先思考，再做選擇！</p></div><button class="primary" id="restart-btn">再航行一次 <span>↻</span></button><p class="tiny">小提醒：儲蓄讓夢想有起點，分散投資讓風險不迷路。</p></section>
+      <section id="result-screen" class="screen result-screen"><div class="result-card"><div class="result-key">◇</div><p class="eyebrow">MARKET QUEST COMPLETE</p><h2>市集的燈重新亮起來了！</h2><p class="result-lead">你一步一步安排運算，找到了回家的路。</p><div class="result-stats"><div><small>星光</small><strong><span id="result-score">100</span> <small id="result-score-max">/ 100</small></strong></div><div><small>解題步驟</small><strong id="result-steps">2 / 2</strong></div><div><small>作答次數</small><strong id="result-attempts">2</strong></div><div><small>使用提示</small><strong id="result-hints">0</strong></div></div><div class="learning-note"><b>你的解題歷程</b><p>錯誤與修正：<span id="result-errors"></span><br>本次共記錄 <span id="event-count"></span> 個學習事件。</p></div><div class="result-actions"><button id="report-btn" class="secondary">下載歷程紀錄</button><button id="restart-btn" class="primary">再逛一次　↻</button></div><p class="tiny">歷程紀錄只存在這次遊戲中，下載後可交給老師查看。</p></div></section>
     </main>
-    <footer><span>© 小小夢魔的理財夜航</span><span>SPACE 也可以前進 · 建議使用電腦瀏覽</span></footer>
+    <footer><span>小小夢魔 · 月光市集</span><span>每一步都算數</span></footer>
   </div>
   <script src="script.js"></script>
 </body>

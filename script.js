@@ -1,2 +1,174 @@
-const levels=[{title:'零用錢的第一個家',desc:'每一枚硬幣，都可以替未來點亮一盞燈。',kicker:'DREAM ROOM · 01',icon:'☾',questions:[{q:'收到 100 元零用錢，你會怎麼開始？',note:'想想看：把錢分一分，夢想才不會只停在想像裡。',answers:['全部買喜歡的零食','先存下 30 元，再規劃剩下的錢','全部藏在枕頭下'],correct:1,ok:'很棒！先儲蓄，是讓夢想長大的第一步。',bad:'再想想看：先留下一部分，未來會更有選擇。'},{q:'你想買一盒彩色筆要 120 元，目前有 70 元。最好的計畫是？',note:'理財小偵探，請選出最有耐心的做法。',answers:['借錢買，之後再說','放棄夢想','每週存一點，存夠再買'],correct:2,ok:'答對！為目標存錢，夢想會變得更踏實。',bad:'慢慢存到目標，是安全又負責任的方法。'}]},{title:'霧中的投資花園',desc:'不同的種子，會長出不同的未來。學會分散，讓夢想更穩。',kicker:'DREAM ROOM · 02',icon:'✦',questions:[{q:'你有 100 元想讓它長大，哪種做法比較穩？',note:'小提醒：不要把所有希望放在同一個地方。',answers:['全部押在一個看起來很酷的東西','分成幾份，放在不同的投資籃子','交給陌生人保管'],correct:1,ok:'答對！分散投資，可以降低一次失去很多的風險。',bad:'投資要先了解，也要分散風險，不把雞蛋放同一籃。'},{q:'有人說「保證一定賺很多」，你應該先做什麼？',note:'遇到太好的承諾，先停一下、查證一下。',answers:['立刻把所有錢給他','問清楚風險，和家人老師討論','叫朋友也一起投資'],correct:1,ok:'太好了！先查證、懂風險，再做決定，是聰明投資者。',bad:'投資沒有保證一定賺，先查證並和大人討論才安全。'}]}];
-let level=0,qi=0,score=0,keys=0,chosen=null;const $=id=>document.getElementById(id);function show(id){document.querySelectorAll('.screen').forEach(x=>x.classList.remove('active'));$(id).classList.add('active')}function updateHud(){$('score').textContent=score;$('keys').textContent=`${keys} / 2`}function openLevel(){const l=levels[level];$('level-kicker').textContent=l.kicker;$('level-title').textContent=l.title;$('level-desc').textContent=l.desc;show('level-screen')}function startLevel(){qi=0;chosen=null;show('quiz-screen');renderQ()}function renderQ(){const l=levels[level],q=l.questions[qi];$('quiz-chapter').textContent=`互動單元 0${level+1} / 02 · 題目 ${qi+1}/${l.questions.length}`;$('progress-label').textContent='每個選擇，都讓你更接近 KEY';$('progress-bar').style.width=`${(qi/l.questions.length)*100}%`;$('quiz-icon').textContent=l.icon;$('question').textContent=q.q;$('question-note').textContent=q.note;$('feedback').textContent='';$('next-btn').textContent=qi===l.questions.length-1?'取得 KEY  →':'確認選擇  →';$('next-btn').disabled=true;const box=$('answers');box.innerHTML='';q.answers.forEach((a,i)=>{const b=document.createElement('button');b.className='answer';b.textContent=a;b.onclick=()=>choose(i,b);box.appendChild(b)})}function choose(i,button){if(chosen!==null)return;chosen=i;document.querySelectorAll('.answer').forEach(b=>b.disabled=true);button.classList.add(i===levels[level].questions[qi].correct?'correct':'wrong');const q=levels[level].questions[qi];$('feedback').textContent=i===q.correct?q.ok:q.bad;if(i===q.correct){score+=25;updateHud()}$('next-btn').disabled=false}function next(){if(chosen===null)return;if(qi<levels[level].questions.length-1){qi++;chosen=null;renderQ()}else{keys++;updateHud();if(level===0){level=1;openLevel()}else finish()}}function finish(){show('result-screen');$('final-score').textContent=score;$('final-keys').textContent=keys;const pct=Math.min(100,score+10);setTimeout(()=>$('growth-meter').style.width=pct+'%',100);$('growth-level').textContent=score>=90?'理財小星探':score>=50?'理財練習生':'夢想起步者';$('growth-copy').textContent=score>=90?'你已經學會先思考，再做選擇！':score>=50?'你正在建立很棒的理財習慣，繼續加油！':'每一次練習，都是讓夢想更清楚的一步。'}function restart(){level=0;qi=0;score=0;keys=0;chosen=null;updateHud();show('start-screen')}$('start-btn').onclick=()=>{level=0;openLevel()};$('enter-btn').onclick=startLevel;$('next-btn').onclick=next;$('restart-btn').onclick=restart;document.addEventListener('keydown',e=>{if(e.code==='Space'&&!$('next-btn').disabled){e.preventDefault();next()}});updateHud();
+const problems = [{
+  id: "market-001",
+  text: "你有 120 枚月光幣。先買 2 份星塵果，每份 18 枚，再買 1 盞月燈，要 32 枚。最後剩下幾枚？",
+  start: 120,
+  fruitPrice: 18,
+  fruitCount: 2,
+  lanternPrice: 32,
+  answer: 52
+}, {
+  id: "market-002", text: "你有 150 枚月光幣。先買 3 個夢境麵包，每個 16 枚，再買 1 張星圖 42 枚。最後剩下幾枚？",
+  start: 150, fruitPrice: 16, fruitCount: 3, lanternPrice: 42, answer: 60
+}];
+let problem = problems[0];
+
+const $ = (id) => document.getElementById(id);
+const state = { mode: "short", step: 0, score: 0, attempts: 0, hints: 0, errors: [], events: [], startedAt: 0, feedbackShown: false };
+function record(type, detail = {}) {
+  state.events.push({ type, at_ms: Date.now() - state.startedAt, problem_id: problem.id, ...detail });
+}
+function show(id) {
+  document.querySelectorAll(".screen").forEach((screen) => screen.classList.remove("active"));
+  $(id).classList.add("active");
+}
+function startGame(mode) {
+  Object.assign(state, { mode, step: 0, score: 0, attempts: 0, hints: 0, errors: [], events: [], startedAt: Date.now(), feedbackShown: false, problemIndex: 0 });
+  problem = problems[0];
+  record("session_started", { mode });
+  record("problem_opened");
+  show("market-screen");
+  renderStep();
+}
+function renderStep() {
+  const isFirst = state.step === 0;
+  $("step-tag").textContent = `攤位 1 / ${state.mode === "short" ? "1" : "2"}　·　解題步驟 ${isFirst ? "1" : "2"} / 2`;
+  $("wallet-count").textContent = isFirst ? problem.start : problem.start - problem.fruitPrice * problem.fruitCount;
+  $("score").textContent = state.score;
+  $("step-number").textContent = `STEP 0${state.step + 1}`;
+  $("problem-text").textContent = problem.text;
+  $("step-title").textContent = isFirst ? "先算星塵果的總價" : "再算買完月燈後的餘額";
+  $("step-prompt").textContent = isFirst
+    ? `每份 ${problem.fruitPrice} 枚，買了 ${problem.fruitCount} 份。先選出要用的運算，再計算總價。`
+    : `你有 ${problem.start - problem.fruitPrice * problem.fruitCount} 枚，月燈要 ${problem.lanternPrice} 枚。算算最後剩多少。`;
+  $("operation-row").innerHTML = "";
+  const choices = isFirst ? [["×", "乘法"], ["+", "加法"], ["−", "減法"], ["÷", "除法"]] : [["−", "減法"], ["+", "加法"], ["×", "乘法"], ["÷", "除法"]];
+  choices.forEach(([symbol, label]) => {
+    const button = document.createElement("button");
+    button.className = "operation";
+    button.type = "button";
+    button.innerHTML = `<strong>${symbol}</strong><span>${label}</span>`;
+    button.addEventListener("click", () => selectOperation(symbol, button));
+    $("operation-row").appendChild(button);
+  });
+  $("equation").textContent = isFirst ? `${problem.fruitPrice}　□　${problem.fruitCount}　=　?` : `${problem.start} − ${problem.fruitPrice * problem.fruitCount} − ${problem.lanternPrice}　=　?`;
+  $("answer-input").value = "";
+  $("answer-input").disabled = true;
+  $("submit-answer").disabled = true;
+  $("step-feedback").textContent = "先選一個運算符號，再輸入答案。";
+  $("step-feedback").className = "feedback";
+  $("continue-btn").hidden = true;
+  $("continue-btn").textContent = isFirst ? "完成第一步 →" : "完成任務，取得 KEY →";
+  $("step-progress").style.width = isFirst ? "50%" : "85%";
+  $("step-events").textContent = `已記錄 ${state.events.length} 個學習歷程`; 
+  $("hint-text").hidden = true;
+  state.feedbackShown = false;
+}
+function selectOperation(symbol, button) {
+  document.querySelectorAll(".operation").forEach((item) => item.classList.remove("chosen"));
+  button.classList.add("chosen");
+  state.operation = symbol;
+  record("operation_selected", { step: state.step + 1, operation: symbol });
+  $("answer-input").disabled = false;
+  $("submit-answer").disabled = false;
+  $("answer-input").focus();
+}
+function submitAnswer() {
+  if (!state.operation) return;
+  const raw = $("answer-input").value.trim();
+  if (!/^\d+$/.test(raw)) {
+    $("step-feedback").textContent = "請輸入數字答案。";
+    $("step-feedback").className = "feedback nudge";
+    return;
+  }
+  const value = Number(raw);
+  state.attempts += 1;
+  const hadPriorError = state.errors.length > 0;
+  const isFirst = state.step === 0;
+  const correctOperation = isFirst ? state.operation === "×" : state.operation === "−";
+  const correctValue = isFirst ? problem.fruitPrice * problem.fruitCount : problem.answer;
+  record("step_answer_submitted", { step: state.step + 1, operation: state.operation, value, correct: correctOperation && value === correctValue });
+  if (hadPriorError) record("correction_submitted", { step: state.step + 1, operation: state.operation, value, correct: correctOperation && value === correctValue });
+  if (correctOperation && value === correctValue) {
+    state.score += 50;
+    $("score").textContent = state.score;
+    record("step_completed", { step: state.step + 1, value });
+    $("step-feedback").textContent = isFirst ? "算對了！兩份星塵果共 36 枚。" : "算對了！買完後還剩 52 枚月光幣。";
+    $("step-feedback").className = "feedback success";
+    $("continue-btn").hidden = false;
+    $("answer-input").disabled = true;
+    $("submit-answer").disabled = true;
+    document.querySelectorAll(".operation").forEach((item) => item.disabled = true);
+    $("step-progress").style.width = isFirst ? "55%" : "100%";
+  } else {
+    const errorType = !correctOperation ? "operation_choice" : "calculation";
+    state.errors.push(errorType);
+    record("error_detected", { step: state.step + 1, error_type: errorType, value, operation: state.operation });
+    $("step-feedback").textContent = !correctOperation ? "看看題目中的「每份」和「幾份」，想想怎麼合成總價。" : "再檢查一次運算和數字，月光幣還留在你手上，可以再試試。";
+    $("step-feedback").className = "feedback nudge";
+    $("answer-input").select();
+  }
+  $("step-events").textContent = `已記錄 ${state.events.length} 個學習歷程`;
+}
+function showHint() {
+  state.hints += 1;
+  record("hint_opened", { step: state.step + 1, hint_level: state.hints });
+  $("hint-text").hidden = false;
+  $("hint-text").textContent = state.step === 0
+    ? "提示：相同價錢的物品買好幾份，可以用乘法找總價。"
+    : "提示：先扣掉星塵果的總價，再扣掉月燈的價錢。";
+  $("step-events").textContent = `已記錄 ${state.events.length} 個學習歷程`;
+}
+function continueStep() {
+  if (state.step === 0) {
+    state.step = 1;
+    state.operation = null;
+    record("step_order", { completed_step: 1, next_step: 2 });
+    renderStep();
+  } else finishGame();
+}
+function finishGame() {
+  if (state.mode === "full" && state.problemIndex === 0) {
+    record("problem_completed", { problem_id: problem.id, score: state.score, attempts: state.attempts, hints: state.hints, errors: state.errors });
+    record("key_unlocked", { problem_id: problem.id });
+    state.problemIndex = 1;
+    problem = problems[1];
+    state.step = 0;
+    state.operation = null;
+    record("problem_opened", { problem_id: problem.id });
+    show("market-screen");
+    renderStep();
+    return;
+  }
+  record("problem_completed", { problem_id: problem.id, score: state.score, attempts: state.attempts, hints: state.hints, errors: state.errors });
+  record("key_unlocked", { problem_id: problem.id });
+  record("session_completed", { duration_ms: Date.now() - state.startedAt });
+  $("result-score").textContent = state.score;
+  $("result-score-max").textContent = state.mode === "full" ? "/ 200" : "/ 100";
+  $("result-steps").textContent = "2 / 2";
+  $("result-steps").textContent = state.mode === "full" ? "4 / 4" : "2 / 2";
+  $("result-attempts").textContent = state.attempts;
+  $("result-hints").textContent = state.hints;
+  $("result-errors").textContent = state.errors.length ? state.errors.join("、") : "尚未出錯";
+  $("event-count").textContent = state.events.length;
+  show("result-screen");
+}
+function downloadReport() {
+  const report = { game: "月光市集", version: "0.3.0-prototype", mode: state.mode, problem_id: problem.id, summary: { score: state.score, attempts: state.attempts, hints: state.hints, errors: state.errors }, events: state.events };
+  const blob = new Blob([JSON.stringify(report, null, 2)], { type: "application/json" });
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(blob);
+  link.download = "moonlight-market-learning-record.json";
+  link.click();
+  URL.revokeObjectURL(link.href);
+}
+function restart() { state.step = 0; state.operation = null; show("start-screen"); }
+
+$("short-mode").addEventListener("click", () => startGame("short"));
+$("full-mode").addEventListener("click", () => startGame("full"));
+$("submit-answer").addEventListener("click", submitAnswer);
+$("answer-input").addEventListener("keydown", (event) => { if (event.key === "Enter") submitAnswer(); });
+$("hint-btn").addEventListener("click", showHint);
+$("continue-btn").addEventListener("click", continueStep);
+$("report-btn").addEventListener("click", downloadReport);
+$("restart-btn").addEventListener("click", restart);
+document.addEventListener("keydown", (event) => { if (event.code === "Space" && !$("market-screen").classList.contains("active")) return; });
